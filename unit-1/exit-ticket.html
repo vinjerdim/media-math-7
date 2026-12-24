@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exit Ticket Unit 1</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+main{max-width:760px}
+.soal{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:.8rem}
+.soal .kepala{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;font-weight:700}
+.soal .teks{font-size:1.2rem;font-weight:600;margin:.4rem 0 .7rem;white-space:pre-line}
+.soal.ok{border:2px solid var(--ok)}.soal.no{border:2px solid var(--bad)}
+.opsi{display:grid;gap:.5rem}
+.opsi button{text-align:left;font-weight:600}
+.opsi button.pilih{background:var(--acc);border-color:var(--acc);color:#fff}
+.opsi button.kunci{outline:4px solid var(--ok);outline-offset:2px}
+.chip{display:inline-flex;gap:.4rem;flex-wrap:wrap}
+.chip button{min-width:4rem;font-size:1.2rem}
+.chip button.dipakai{opacity:.25}
+.urutan{min-height:52px;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;background:#f1f4fa;border-radius:10px;padding:.4rem;margin:.5rem 0;font-size:1.2rem;font-weight:700}
+.urutan span{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:.2rem .6rem}
+.koreksi{margin-top:.5rem;font-weight:700}
+.hasil{text-align:center}
+.hasil .skor{font-size:4rem;font-weight:800;line-height:1}
+.hasil .kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2rem;font-weight:800;letter-spacing:.06em;background:#fffbea;border:2px dashed var(--pos);border-radius:12px;padding:.4rem .8rem;display:inline-block;margin:.5rem 0}
+.form{display:grid;gap:.6rem;max-width:420px}
+.form label{display:grid;gap:.2rem;font-weight:600}
+.form input,.form select{width:100%}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Exit Ticket Unit 1</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<section id="s-masuk" class="panel">
+<h2 style="margin-top:0">Isi identitas</h2>
+<div class="form">
+<label>Pertemuan <select id="fP"></select></label>
+<label>Kelas <input type="text" id="fKelas" placeholder="mis. 7A" autocomplete="off"></label>
+<label>Nomor absen <input type="number" id="fAbsen" min="1" max="60"></label>
+<label>Nama <input type="text" id="fNama" autocomplete="off"></label>
+<button class="primer" id="btnMulai">Mulai mengerjakan</button>
+<div class="umpan salah" id="umpanMasuk"></div>
+</div>
+<details style="margin-top:1rem"><summary class="kecil">Untuk guru</summary>
+<p class="kecil">Setiap murid mendapat angka soal yang berbeda (ditentukan oleh kelas dan nomor absen), jadi tidak bisa menyalin jawaban teman. Setelah dikumpulkan, nilai keluar otomatis bersama <b>kode hasil</b>. Minta murid menulis kode itu di kertas atau menunjukkan layarnya, lalu tempel kode-kode di <a href="../buku-nilai-kelas.html">Buku Nilai Kelas</a> agar nilai langsung masuk.</p>
+<button id="btnTautan">Salin tautan pertemuan yang dipilih</button> <span class="kecil" id="umpanTautan"></span>
+</details>
+</section>
+<section id="s-soal" class="tersembunyi">
+<div class="panel"><b id="judul"></b><div class="kecil" id="identitas"></div></div>
+<div id="daftar"></div>
+<div class="umpan salah" id="umpanKumpul"></div>
+<button class="primer" id="btnKumpul" style="width:100%">Kumpulkan jawaban</button>
+</section>
+<section id="s-hasil" class="tersembunyi">
+<div class="panel hasil">
+<div id="hIdentitas" class="kecil"></div>
+<div class="skor" id="hSkor"></div>
+<div id="hKat" style="font-size:1.3rem;font-weight:700"></div>
+<div id="hKodeWrap"><div class="kecil" style="margin-top:.6rem">Kode hasil (tulis di kertas exit ticket atau tunjukkan ke guru)</div><div class="kode" id="hKode"></div></div>
+<div class="baris" style="justify-content:center;margin-top:.6rem"><button id="btnLatihan">Coba lagi sebagai latihan (tidak dinilai)</button><button id="btnKeluar">Selesai</button></div>
+</div>
+<h3>Pembahasan</h3>
+<div id="hDaftar"></div>
+</section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+const JUDUL={1:'P1 · Membandingkan dan mengurutkan bilangan bulat',2:'P2 · Penjumlahan bilangan bulat',3:'P3 · Pengurangan dan selisih',4:'P4 · Perkalian bilangan bulat',5:'P5 · Pembagian dan urutan operasi',6:'P6 · Kuadrat dan akar kuadrat',7:'P7 · Masalah kontekstual',8:'P8 · Tes sumatif Unit 1 (10 soal)'};
+for(let p=1;p<=8;p++){const o=document.createElement('option');o.value=p;o.textContent=JUDUL[p];$('#fP').appendChild(o)}
+// ---------- acak terkendali
+let R=Math.random;
+function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const rnz=(a,b)=>{let x;do{x=ri(a,b)}while(x===0);return x};
+const kocok=arr=>{for(let i=arr.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr};
+const beda=(n,a,b)=>{const s=new Set();while(s.size<n)s.add(ri(a,b));return[...s]};
+const K=fmtK,F=fmt;
+// ---------- pembuat soal
+const isian=(teks,jawab,tp)=>({tipe:'isian',teks,jawab,tp});
+const dua=(teks,jawab,tp)=>({tipe:'dua',teks,jawab,tp});
+function pg(teks,benar,salah,tp){const o=kocok([benar,...salah]);return{tipe:'pg',teks,opsi:o,kunci:o.indexOf(benar),tp}}
+const urut=(teks,nilai,tp)=>({tipe:'urut',teks,nilai,tp,poin:2});
+const kepingSVG=(m,k)=>{let s='';let x=8;for(let i=0;i<m;i++){s+=`<circle cx="${x}" cy="12" r="9" fill="#d94848"/><text x="${x}" y="17" font-size="14" text-anchor="middle" fill="#fff" font-weight="800">−</text>`;x+=22}for(let i=0;i<k;i++){s+=`<circle cx="${x}" cy="12" r="9" fill="#f2b705"/><text x="${x}" y="17" font-size="14" text-anchor="middle" fill="#5a4300" font-weight="800">+</text>`;x+=22}return `<svg width="${x}" height="24" style="vertical-align:middle">${s}</svg>`};
+const KOTA=['Seoul','Moskow','Oslo','Beijing','Helsinki','Toronto','Ulan Bator'];
+const P={
+1(){const neg=beda(3,-15,-1),pos=beda(2,0,12),a=beda(2,-12,-1),n=ri(2,30),d=ri(5,60),[k1,k2]=kocok([...KOTA]).slice(0,2),[t1,t2]=beda(2,-20,-1);
+ const b2=ri(0,9),c2=rnz(-9,-1);
+ return[urut('Urutkan dari yang terkecil ke yang terbesar.',kocok([...neg,...pos]),'7.1'),
+  pg(`Tanda yang tepat: ${F(a[0])} … ${F(a[1])}`,a[0]<a[1]?'<':'>',[a[0]<a[1]?'>':'<','='],'7.1'),
+  pg(`Tanda yang tepat: ${F(c2)} … ${F(b2)}`,'<',['>','='],'7.1'),
+  isian(`Lawan dari ${F(-n)} adalah …`,n,'7.1'),
+  isian(`Seorang penyelam berada ${d} meter di bawah permukaan laut. Tulis posisinya sebagai bilangan bulat.`,-d,'7.1'),
+  pg(`Suhu ${k1} ${F(t1)} °C dan suhu ${k2} ${F(t2)} °C. Kota mana yang lebih dingin?`,t1<t2?k1:k2,[t1<t2?k2:k1,'Sama dingin'],'7.1')]},
+2(){const m=ri(2,5),k=ri(m+1,8),a=ri(2,6),b=ri(a+1,12),c=ri(7,12),e=ri(2,c-1),f=ri(2,9),g=ri(2,9),h=ri(3,9),i=ri(h+1,15),p=ri(3,9),q=ri(p+1,15);
+ return[pg(`Gambar keping mana yang menunjukkan ${K(-m)} + ${k}?`,kepingSVG(m,k),[kepingSVG(k,m),kepingSVG(m+k,0)],'7.2'),
+  isian(`${K(-a)} + ${b} = …`,b-a,'7.2'),isian(`${K(-c)} + ${e} = …`,e-c,'7.2'),isian(`${K(-f)} + ${K(-g)} = …`,-f-g,'7.2'),isian(`${h} + ${K(-i)} = …`,h-i,'7.2'),
+  isian(`Rina mendapat skor +${p} di ronde 1 dan ${F(-q)} di ronde 2. Berapa skornya sekarang?`,p-q,'7.2')]},
+3(){const a=ri(1,9),b=ri(2,9),c=ri(2,9),d=ri(2,9),e=ri(2,9),f=ri(2,e),t=ri(2,12),u=ri(1,15),x=ri(3,12),y=ri(2,9);
+ return[isian(`${a} − ${K(-b)} = …`,a+b,'7.2'),isian(`${F(-c)} − ${d} = …`,-c-d,'7.2'),isian(`${K(-e)} − ${K(-f)} = …`,f-e,'7.2'),
+  pg('Mengurangi bilangan negatif sama dengan …','menambah lawannya (bilangan positif)',['mengurangi bilangan positif','membuat hasilnya selalu negatif','mengalikan dengan −1'],'7.2'),
+  isian(`Suhu pagi ${F(-t)} °C. Siang harinya ${u} °C. Suhu naik berapa derajat?`,u+t,'7.2'),
+  pg(`${x} − ${K(-y)} sama nilainya dengan …`,`${x} + ${y}`,[`${x} − ${y}`,`${F(-x)} + ${y}`,`${F(-x)} − ${y}`],'7.2')]},
+4(){const a=ri(2,9),b=ri(2,9),c=ri(2,9),d=ri(2,9),e=ri(2,9),f=ri(2,9),t=-ri(2,5),x=ri(2,4),y=ri(2,4),z=ri(2,3);
+ return[isian(`${K(-a)} × ${K(-b)} = …`,a*b,'7.3'),isian(`${c} × ${K(-d)} = …`,-c*d,'7.3'),isian(`${K(-e)} × ${f} = …`,-e*f,'7.3'),
+  pg('Hasil kali dua bilangan negatif adalah bilangan …','positif',['negatif','nol','bisa positif bisa negatif'],'7.3'),
+  isian(`Lanjutkan polanya:\n${K(t)} × 2 = ${F(t*2)}\n${K(t)} × 1 = ${F(t)}\n${K(t)} × 0 = 0\n${K(t)} × ${K(-1)} = …`,-t,'7.3'),
+  isian(`${K(-x)} × ${K(-y)} × ${K(-z)} = …`,-x*y*z,'7.3')]},
+5(){const q=rnz(-9,-2),d=-ri(2,9),q2=ri(2,9),d2=-ri(2,9),a=ri(6,9),b=ri(2,5),c=ri(2,6),e=ri(2,9),f=ri(e+1,15),g=ri(2,4),h=ri(2,6),k=ri(2,9);
+ return[isian(`${F(q*d)} : ${K(d)} = …`,q,'7.3'),isian(`${q2*-d2} : ${K(d2)} = …`,-q2,'7.3'),isian(`${a} − ${b} × ${K(-c)} = …`,a+b*c,'7.3'),
+  pg(`Pada ${a} − ${b} × ${K(-c)}, langkah yang dikerjakan pertama adalah …`,`${b} × ${K(-c)}`,[`${a} − ${b}`,`${a} × ${K(-c)}`,`${a} + ${c}`],'7.3'),
+  isian(`(${e} + ${K(-f)}) × ${g} = …`,(e-f)*g,'7.3'),isian(`${F(-h*k)} : ${h} + ${k+g} = …`,g,'7.3')]},
+6(){const n=ri(10,15),m=ri(11,15);let N;do{N=ri(20,200)}while(Number.isInteger(Math.sqrt(N)));const s=Math.floor(Math.sqrt(N)),k=ri(3,12),sq=ri(4,14),L=ri(5,12);
+ const bukan=beda(3,sq*sq+1,sq*sq+2*sq).map(String);
+ return[isian(`√${n*n} = …`,n,'7.4'),isian(`${m}² = …`,m*m,'7.4'),dua(`√${N} terletak di antara dua bilangan bulat berurutan. Tulis keduanya.`,[s,s+1],'7.4'),
+  isian(`(${F(-k)})² = …`,k*k,'7.4'),pg('Manakah yang merupakan bilangan kuadrat?',String(sq*sq),bukan,'7.4'),
+  isian(`Luas sebuah persegi ${L*L} cm². Berapa cm panjang sisinya?`,L,'7.4')]},
+7(){const d=ri(8,20)*5,u=ri(3,10)*5,t=ri(2,8)*5,b=ri(1,3),n=ri(b+2,b+9),s=ri(2,6)*5000,kk=s+ri(1,4)*5000,mm=ri(2,6)*5000,a=ri(2,9),c=ri(a+1,12);
+ return[pg(`Kapal selam berada di ${F(-d)} m, naik ${u} m, lalu turun ${t} m. Kalimat matematika yang tepat adalah …`,`${F(-d)} + ${u} − ${t}`,[`${F(-d)} − ${u} + ${t}`,`${d} + ${u} − ${t}`,`${F(-d)} + ${u} + ${t}`],'7.5'),
+  isian(`Kapal selam berada di ${F(-d)} m, naik ${u} m, lalu turun ${t} m. Di kedalaman berapa meter kapal itu sekarang? (tulis sebagai bilangan bulat)`,-d+u-t,'7.5'),
+  isian(`Lift berada di lantai B${b} (ditulis ${F(-b)}), lalu naik ${n} lantai. Di lantai berapa lift sekarang?`,n-b,'7.5'),
+  isian(`Kas kelas berisi Rp${s.toLocaleString('id-ID')}. Bendahara membeli spidol Rp${kk.toLocaleString('id-ID')}, lalu ada iuran masuk Rp${mm.toLocaleString('id-ID')}. Berapa rupiah isi kas sekarang? (tulis angkanya saja, boleh negatif)`,s-kk+mm,'7.5'),
+  pg(`Pada cerita kas kelas tadi, apakah kas sempat minus?`,'Ya, setelah membeli spidol',['Tidak pernah minus','Ya, setelah iuran masuk'],'7.5'),
+  pg(`Ani menulis: suhu ${F(-a)} °C naik ${c} °C menjadi ${F(-a-c)} °C. Apakah masuk akal?`,`Tidak, suhu naik berarti bertambah, jadi ${F(c-a)} °C`,[`Ya, karena ${a} + ${c} = ${a+c}`,`Ya, karena suhu negatif makin dingin`,`Tidak, seharusnya ${a+c} °C`],'7.5')]},
+8(){const v=beda(4,-12,9),srt=[...v].sort((x,y)=>x-y),m=ri(2,6),k=ri(m+1,12),a=ri(2,9),b=ri(2,9),t=ri(2,10),u=ri(1,12),x=ri(2,9),y=ri(3,9),p=ri(2,9),q=ri(2,5),r=ri(2,6);
+ let N;do{N=ri(20,150)}while(Number.isInteger(Math.sqrt(N)));const s=Math.floor(Math.sqrt(N));
+ const d=ri(8,20)*5,uu=ri(3,10)*5,tt=ri(2,8)*5;const s0=ri(2,5)*5000,k1=s0+ri(1,4)*5000,m1=ri(2,6)*5000,k2=ri(1,3)*5000;
+ const sw=(x,y)=>{const z=[...srt];[z[x],z[y]]=[z[y],z[x]];return z};
+ const benarU=srt.map(F).join(', ');
+ const salah2=[...new Set([[...srt].reverse(),[...srt].sort((x,y)=>Math.abs(x)-Math.abs(y)),sw(0,1),sw(1,2),sw(2,3)].map(z=>z.map(F).join(', ')))].filter(z=>z!==benarU);
+ const lo=rnz(-7,-2),hi=ri(1,4);
+ return[pg(`1. Urutan dari yang terkecil yang benar adalah …`,srt.map(F).join(', '),salah2.slice(0,3),'7.1'),
+  isian(`2. Ada berapa bilangan bulat di antara ${F(lo)} dan ${hi}? (tidak termasuk ${F(lo)} dan ${hi})`,hi-lo-1,'7.1'),
+  pg(`3. ${K(-m)} + ${k} = …`,F(k-m),[F(-(k-m)),F(-(k+m)),F(k+m)],'7.2'),
+  isian(`4. ${a} − ${K(-b)} = …`,a+b,'7.2'),
+  isian(`5. Suhu malam ${F(-t)} °C, siang ${u} °C. Selisih suhunya berapa derajat?`,u+t,'7.2'),
+  pg(`6. ${K(-x)} × ${K(-y)} = …`,F(x*y),[F(-x*y),F(-(x+y)),F(x+y)],'7.3'),
+  isian(`7. ${p} − ${q} × ${K(-r)} = …`,p+q*r,'7.3'),
+  pg(`8. √${N} terletak di antara …`,`${s} dan ${s+1}`,[`${s-1} dan ${s}`,`${s+1} dan ${s+2}`,`${Math.floor(N/2)} dan ${Math.floor(N/2)+1}`],'7.4'),
+  pg(`9a. Kapal selam di ${F(-d)} m naik ${uu} m lalu turun ${tt} m. Kalimat matematikanya …`,`${F(-d)} + ${uu} − ${tt}`,[`${F(-d)} − ${uu} + ${tt}`,`${d} + ${uu} − ${tt}`,`${F(-d)} − ${uu} − ${tt}`],'7.5'),
+  isian(`9b. Di kedalaman berapa meter kapal selam itu sekarang? (bilangan bulat)`,-d+uu-tt,'7.5'),
+  isian(`10a. Kas kelas Rp${s0.toLocaleString('id-ID')}. Keluar Rp${k1.toLocaleString('id-ID')}, masuk Rp${m1.toLocaleString('id-ID')}, keluar lagi Rp${k2.toLocaleString('id-ID')}. Isi kas akhir? (angka saja, boleh negatif)`,s0-k1+m1-k2,'7.5'),
+  isian(`10b. Pada cerita 10a, berapa isi kas paling rendah? (angka saja, boleh negatif)`,Math.min(s0,s0-k1,s0-k1+m1,s0-k1+m1-k2),'7.5')]}
+};
+// ---------- kode hasil
+const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+const pad=n=>String(n).padStart(2,'0');
+const buatKode=(p,absen,skor)=>{const s=`U1P${p}-${pad(absen)}-${skor}`;return s+'-'+cekSum(s)};
+// ---------- alur
+let sesi=null; // {p,kelas,absen,nama,latihan,soal,jawab}
+const kunciLS=s=>`mm7-et-u1-${s.kelas.toUpperCase()}-${s.absen}-P${s.p}`;
+const m=location.hash.match(/p=(\d)/);if(m)$('#fP').value=m[1];
+['fKelas','fNama'].forEach(id=>{const v=localStorage.getItem('mm7-et-'+id);if(v)$('#'+id).value=v});
+if(localStorage.getItem('mm7-et-fAbsen'))$('#fAbsen').value=localStorage.getItem('mm7-et-fAbsen');
+function tampil(id){['s-masuk','s-soal','s-hasil'].forEach(x=>$('#'+x).classList.toggle('tersembunyi',x!==id));window.scrollTo(0,0)}
+$('#btnMulai').onclick=()=>{
+ const p=+$('#fP').value,kelas=$('#fKelas').value.trim(),absen=parseInt($('#fAbsen').value),nama=$('#fNama').value.trim();
+ if(!kelas||!absen||absen<1||absen>60||!nama){$('#umpanMasuk').textContent='Lengkapi kelas, nomor absen (1–60), dan nama.';return}
+ ['fKelas','fNama','fAbsen'].forEach(id=>localStorage.setItem('mm7-et-'+id,$('#'+id).value));
+ sesi={p,kelas,absen,nama,latihan:false};
+ const lama=localStorage.getItem(kunciLS(sesi));
+ if(lama){const d=JSON.parse(lama);Object.assign(sesi,d);buatSoal();tampilHasil();return}
+ buatSoal();gambarSoal();
+};
+function buatSoal(){R=sesi.latihan?Math.random:seedRng(`${sesi.kelas.toUpperCase()}|${sesi.absen}|U1P${sesi.p}`);sesi.soal=P[sesi.p]();if(!sesi.jawab)sesi.jawab=sesi.soal.map(()=>null)}
+function gambarSoal(){
+ tampil('s-soal');$('#judul').textContent=JUDUL[sesi.p]+(sesi.latihan?' · LATIHAN':'');$('#identitas').textContent=`${sesi.nama} · ${sesi.kelas} · absen ${sesi.absen}`;
+ const d=$('#daftar');d.innerHTML='';sesi.soal.forEach((s,i)=>d.appendChild(kartuSoal(s,i,false)));$('#umpanKumpul').textContent='';
+}
+function kartuSoal(s,i,koreksi){
+ const c=document.createElement('div');c.className='soal';const j=sesi.jawab[i];
+ c.innerHTML=`<div class="kepala"><span>Soal ${i+1}</span><span>TP ${s.tp}${s.poin?' · '+s.poin+' poin':''}</span></div><div class="teks"></div><div class="isi"></div>`;
+ c.querySelector('.teks').textContent=s.teks;const isi=c.querySelector('.isi');
+ if(s.tipe==='isian'){const inp=document.createElement('input');inp.type='text';inp.inputMode='text';inp.placeholder='jawaban';inp.value=j??'';inp.disabled=koreksi;inp.oninput=()=>sesi.jawab[i]=inp.value;isi.appendChild(inp)}
+ if(s.tipe==='dua'){[0,1].forEach(k=>{const inp=document.createElement('input');inp.type='text';inp.placeholder=k?'besar':'kecil';inp.value=j?j[k]??'':'';inp.disabled=koreksi;inp.oninput=()=>{sesi.jawab[i]=sesi.jawab[i]||['',''];sesi.jawab[i][k]=inp.value};isi.appendChild(inp);if(!k)isi.append(' dan ')})}
+ if(s.tipe==='pg'){const o=document.createElement('div');o.className='opsi';s.opsi.forEach((t,k)=>{const b=document.createElement('button');b.innerHTML=String.fromCharCode(65+k)+'. '+t;if(j===k)b.classList.add('pilih');if(koreksi&&k===s.kunci)b.classList.add('kunci');b.disabled=koreksi;b.onclick=()=>{sesi.jawab[i]=k;o.querySelectorAll('button').forEach((x,y)=>x.classList.toggle('pilih',y===k))};o.appendChild(b)});isi.appendChild(o)}
+ if(s.tipe==='urut'){const ur=document.createElement('div');ur.className='urutan';const ch=document.createElement('div');ch.className='chip';const res=document.createElement('button');res.textContent='Ulang';
+  const gb=()=>{const a=sesi.jawab[i]||[];ur.innerHTML=a.length?a.map(x=>`<span>${F(s.nilai[x])}</span>`).join('<b>&lt;</b>'):'<span class="kecil" style="border:0;background:none">ketuk bilangan dari yang terkecil</span>';
+   ch.querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('dipakai',a.includes(k));b.disabled=koreksi||a.includes(k)})};
+  s.nilai.forEach((v,k)=>{const b=document.createElement('button');b.textContent=F(v);b.onclick=()=>{sesi.jawab[i]=(sesi.jawab[i]||[]).concat(k);gb()};ch.appendChild(b)});
+  res.onclick=()=>{sesi.jawab[i]=[];gb()};res.disabled=koreksi;isi.append(ch,ur);if(!koreksi)isi.appendChild(res);gb()}
+ if(koreksi){const n=nilaiSoal(s,j),mx=s.poin||1;c.classList.add(n===mx?'ok':'no');const k=document.createElement('div');k.className='koreksi '+(n===mx?'benar':'salah');k.innerHTML=n===mx?'✓ Benar':(n>0?'± Sebagian benar. ':'✗ Belum tepat. ')+'Jawaban: '+kunciTeks(s);c.appendChild(k)}
+ return c;
+}
+function kunciTeks(s){if(s.tipe==='isian')return F(s.jawab);if(s.tipe==='dua')return s.jawab.join(' dan ');if(s.tipe==='pg')return String.fromCharCode(65+s.kunci)+'. '+s.opsi[s.kunci];if(s.tipe==='urut')return[...s.nilai].sort((a,b)=>a-b).map(F).join(' < ')}
+function nilaiSoal(s,j){
+ if(j==null)return 0;
+ if(s.tipe==='isian'){const v=parseNum(String(j).replace(/\./g,'').replace(/^rp/i,''));return v===s.jawab?1:0}
+ if(s.tipe==='dua'){const a=parseNum(j[0]),b=parseNum(j[1]);return(a===s.jawab[0]&&b===s.jawab[1])||(a===s.jawab[1]&&b===s.jawab[0])?1:0}
+ if(s.tipe==='pg')return j===s.kunci?1:0;
+ if(s.tipe==='urut'){if(j.length!==s.nilai.length)return 0;const b=[...s.nilai].sort((x,y)=>x-y);const tepat=j.filter((x,k)=>s.nilai[x]===b[k]).length;return tepat===b.length?2:tepat>=3?1:0}
+}
+const terjawab=(s,j)=>j!=null&&(s.tipe==='urut'?j.length===s.nilai.length:s.tipe==='dua'?String(j[0]).trim()!==''&&String(j[1]).trim()!=='':String(j).trim()!=='');
+$('#btnKumpul').onclick=()=>{
+ const kosong=sesi.soal.map((s,i)=>terjawab(s,sesi.jawab[i])?0:i+1).filter(Boolean);const b=$('#btnKumpul');
+ if(kosong.length&&b.dataset.yakin!=='1'){$('#umpanKumpul').textContent='Soal '+kosong.join(', ')+' belum dijawab. Tekan Kumpulkan sekali lagi bila tetap ingin mengumpulkan.';b.dataset.yakin='1';return}
+ b.dataset.yakin='';
+ const tot=sesi.soal.reduce((a,s)=>a+(s.poin||1),0),dapat=sesi.soal.reduce((a,s,i)=>a+nilaiSoal(s,sesi.jawab[i]),0);
+ sesi.skor=Math.round(100*dapat/tot);sesi.waktu=new Date().toLocaleString('id-ID');
+ if(!sesi.latihan){sesi.kode=buatKode(sesi.p,sesi.absen,sesi.skor);localStorage.setItem(kunciLS(sesi),JSON.stringify({jawab:sesi.jawab,skor:sesi.skor,kode:sesi.kode,waktu:sesi.waktu}))}
+ tampilHasil();
+};
+function tampilHasil(){
+ tampil('s-hasil');const s=sesi.skor;
+ $('#hIdentitas').textContent=`${JUDUL[sesi.p]} · ${sesi.nama} · ${sesi.kelas} · absen ${sesi.absen} · ${sesi.waktu||''}`+(sesi.latihan?' · LATIHAN':'');
+ $('#hSkor').textContent=s;$('#hSkor').className='skor '+(s===100?'benar':s>=50?'':'salah');
+ $('#hKat').textContent=s===100?'Benar semua':s>=50?'Sebagian benar':'Belum, perlu diulang';
+ $('#hKodeWrap').classList.toggle('tersembunyi',sesi.latihan);$('#hKode').textContent=sesi.kode||'';
+ const d=$('#hDaftar');d.innerHTML='';sesi.soal.forEach((q,i)=>d.appendChild(kartuSoal(q,i,true)));
+}
+$('#btnLatihan').onclick=()=>{sesi={p:sesi.p,kelas:sesi.kelas,absen:sesi.absen,nama:sesi.nama,latihan:true};buatSoal();gambarSoal()};
+$('#btnKeluar').onclick=()=>{sesi=null;tampil('s-masuk')};
+$('#btnTautan').onclick=async()=>{const url=location.href.split('#')[0]+'#p='+$('#fP').value;try{await navigator.clipboard.writeText(url);$('#umpanTautan').textContent='Tautan disalin.'}catch(e){$('#umpanTautan').textContent=url}};
+</script>
+</body>
+</html>

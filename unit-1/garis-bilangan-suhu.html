@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garis Bilangan Suhu</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.area{display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+.area.mendatar{flex-direction:column}
+#garis{background:#fff;border:1px solid var(--line);border-radius:var(--r);touch-action:none;display:block}
+.tegak #garis{width:min(440px,100%);height:auto;max-height:78vh}
+.mendatar #garis{width:100%;height:auto}
+.samping{flex:1;min-width:260px}
+.kartu-wadah{display:flex;flex-wrap:wrap;gap:.5rem;min-height:56px}
+.kartu{background:#fff;border:2px solid var(--acc);color:var(--ink);border-radius:12px;padding:.55rem .8rem;font-weight:700;touch-action:none;user-select:none;cursor:grab}
+.kartu.pilih{outline:4px solid var(--pos)}
+.kartu.terbang{position:fixed;z-index:50;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.kartu.ok{border-color:var(--ok);background:#e5f6ec}
+.kartu.no{border-color:var(--bad);background:#fde8e8}
+svg text{font-family:system-ui,sans-serif}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Garis Bilangan Suhu</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode">
+<button data-m="tempat" class="aktif">Tempatkan kartu</button>
+<button data-m="urut">Urutkan kota</button>
+<button data-m="selisih">Selisih</button>
+</div>
+<div class="baris panel">
+<button id="btnPutar">Putar: mendatar</button>
+<button id="btnLawan">Lawan bilangan</button>
+<button id="btnJarak">Jarak dari 0</button>
+<select id="set"><option value="suhu">Suhu (°C)</option><option value="tinggi">Ketinggian dan kedalaman (m)</option></select>
+</div>
+<div class="area tegak" id="area">
+<svg id="garis" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="samping">
+<div id="p-tempat" class="panel">
+<b>Seret kartu ke tempatnya di garis bilangan.</b> <span class="kecil">Bisa juga: ketuk kartu, lalu ketuk garis.</span>
+<div class="kartu-wadah" id="baki" style="margin-top:.6rem"></div>
+<div class="umpan" id="umpanTempat"></div>
+<div class="baris"><button id="btnKartuBaru">Kartu baru</button><button id="btnBersih">Kosongkan garis</button></div>
+</div>
+<div id="p-urut" class="panel tersembunyi">
+<b>Urutkan suhu 8 kota dari yang terendah ke yang tertinggi.</b> <span class="kecil">Ketuk dua kartu untuk menukar tempatnya.</span>
+<div class="kartu-wadah" id="kota" style="margin-top:.6rem"></div>
+<div class="umpan" id="umpanUrut"></div>
+<div class="baris"><button class="primer" id="btnCekUrut">Periksa</button><button id="btnAcakKota">Kota baru</button></div>
+</div>
+<div id="p-selisih" class="panel tersembunyi">
+<b>Ketuk dua titik di garis</b> (titik awal lalu titik akhir), atau isi angkanya.
+<div class="baris" style="margin:.6rem 0">
+<label>Awal <input type="number" id="sA" value="-3"></label>
+<label>Akhir <input type="number" id="sB" value="5"></label>
+<button class="primer" id="btnSelisih">Tampilkan</button>
+<button id="btnSoalSelisih">Soal acak</button>
+</div>
+<div class="kalimat" id="hasilSelisih"></div>
+<div class="kecil">Tebak dulu di kertas: naik atau turun, berapa derajat? Lalu tekan Tampilkan.</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+const SET={
+ suhu:{min:-20,max:40,step:1,label:5,tol:1,unit:'°C',kartu:[['Freezer',-18],['Es mencair',0],['Puncak Jaya pagi',-4],['Moskow musim dingin',-15],['Jakarta siang',33],['Lembang malam',14],['Seoul musim dingin',-8],['Kairo siang',38],['Kulkas',4],['Tokyo musim dingin',-2],['Bandung siang',24],['Es krim',-12]]},
+ tinggi:{min:-100,max:100,step:5,label:20,tol:5,unit:'m',kartu:[['Kapal selam',-50],['Penyelam',-25],['Permukaan laut',0],['Terumbu karang',-10],['Ikan paus',-85],['Pohon kelapa',20],['Mercusuar',60],['Helikopter',90],['Burung camar',35],['Kapal karam',-70]]}
+};
+const KOTA=['Jakarta','Bandung','Wamena','Moskow','Tokyo','Seoul','Kairo','London','Toronto','Sydney','Beijing','Oslo','Dubai','Helsinki','Ulan Bator','Paris'];
+let mode='tempat',tegak=true,lawan=false,jarak=false,setK='suhu';
+let baki=[],ditaruh=[],pilihKartu=null;
+let kota=[],tukar=null,urutBenar=false;
+let sel={a:null,b:null,anim:null,tampil:false,klik:0};
+const svg=$('#garis');
+const S=()=>SET[setK];
+const geo=()=>tegak?{w:480,h:780,x0:150,y0:740,x1:150,y1:40}:{w:1000,h:300,x0:50,y0:130,x1:950,y1:130};
+function pos(v){const g=geo(),s=S(),t=(v-s.min)/(s.max-s.min);return{x:g.x0+(g.x1-g.x0)*t,y:g.y0+(g.y1-g.y0)*t}}
+function nilaiDari(px,py){const g=geo(),s=S();let t=tegak?(g.y0-py)/(g.y0-g.y1):(px-g.x0)/(g.x1-g.x0);t=Math.max(0,Math.min(1,t));return s.min+t*(s.max-s.min)}
+const snap=v=>{const s=S();return Math.round(v/s.step)*s.step};
+const el=(n,a,t)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;svg.appendChild(e);return e};
+function gambar(){
+ const g=geo(),s=S();svg.setAttribute('viewBox',`0 0 ${g.w} ${g.h}`);svg.innerHTML='';
+ const defs=el('defs',{});defs.innerHTML='<marker id="pan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>';
+ // badan termometer
+ if(tegak){const z=pos(0);el('rect',{x:g.x0-14,y:g.y1-20,width:28,height:g.y0-g.y1+40,rx:14,fill:'#eef3fb',stroke:'#9db2d6'});
+  el('rect',{x:g.x0-14,y:z.y,width:28,height:g.y0-z.y+20,rx:6,fill:'#dbe8ff'});}
+ else{const z=pos(0);el('rect',{x:g.x0-20,y:g.y0-14,width:g.x1-g.x0+40,height:28,rx:14,fill:'#eef3fb',stroke:'#9db2d6'});el('rect',{x:g.x0-20,y:g.y0-14,width:z.x-g.x0+20,height:28,rx:6,fill:'#dbe8ff'})}
+ el('line',{x1:g.x0,y1:g.y0,x2:g.x1,y2:g.y1,stroke:'#1f2633','stroke-width':3});
+ for(let v=s.min;v<=s.max;v+=s.step){const p=pos(v),besar=v%s.label===0,L=besar?16:7;
+  if(tegak)el('line',{x1:p.x-L,y1:p.y,x2:p.x+L,y2:p.y,stroke:'#1f2633','stroke-width':besar?2:1});else el('line',{x1:p.x,y1:p.y-L,x2:p.x,y2:p.y+L,stroke:'#1f2633','stroke-width':besar?2:1});
+  if(besar){const tx=tegak?el('text',{x:p.x-24,y:p.y+6,'text-anchor':'end','font-size':18,'font-weight':v===0?800:500,fill:v<0?'#b02a2a':'#1f2633'},fmt(v)):el('text',{x:p.x,y:p.y+40,'text-anchor':'middle','font-size':18,'font-weight':v===0?800:500,fill:v<0?'#b02a2a':'#1f2633'},fmt(v))}}
+ // titik yang ditaruh
+ const titik=mode==='urut'&&urutBenar?kota.map(k=>({label:k.n,v:k.v})):mode==='tempat'?ditaruh:[];
+ titik.forEach((d,i)=>{
+  if(jarak){const z=pos(0),p=pos(d.v),off=tegak?30+(i%4)*16:80+(i%4)*18;
+   if(d.v!==0){if(tegak)el('line',{x1:z.x+off,y1:z.y,x2:p.x+off,y2:p.y,stroke:'#7a4fd6','stroke-width':3,'marker-end':'url(#pan)'});else el('line',{x1:z.x,y1:z.y+off,x2:p.x,y2:p.y+off,stroke:'#7a4fd6','stroke-width':3,'marker-end':'url(#pan)'});
+   const m={x:(z.x+p.x)/2,y:(z.y+p.y)/2};el('text',{x:tegak?m.x+off+10:Math.max(p.x,z.x)+10,y:tegak?m.y+5:z.y+off+5,'font-size':15,fill:'#7a4fd6','font-weight':700,'text-anchor':'start'},'|'+fmt(d.v)+'| = '+Math.abs(d.v))}}
+  if(lawan&&d.v!==0&&-d.v>=s.min&&-d.v<=s.max){const q=pos(-d.v);el('circle',{cx:q.x,cy:q.y,r:10,fill:'none',stroke:'#7a4fd6','stroke-width':3,'stroke-dasharray':'4 3'});
+   el('text',{x:tegak?q.x+18:q.x,y:tegak?q.y+5:q.y+62,'font-size':14,fill:'#7a4fd6','text-anchor':tegak?'start':'middle'},'lawan: '+fmt(-d.v))}
+  const p=pos(d.v);el('circle',{cx:p.x,cy:p.y,r:10,fill:'#2a9d5c',stroke:'#fff','stroke-width':2});
+  const lbl=d.label+' '+fmt(d.v)+' '+s.unit;
+  if(tegak)el('text',{x:p.x+(jarak?100:(lawan?24:20)),y:p.y+5,'font-size':15,'font-weight':700,fill:'#1f6b40','text-anchor':'start'},lbl);
+  else el('text',{x:p.x,y:p.y-28-(i%5)*20,'font-size':14,'font-weight':700,fill:'#1f6b40','text-anchor':'middle'},lbl);
+ });
+ if(mode==='selisih')gambarSelisih();
+}
+function gambarSelisih(){
+ const s=S();
+ if(sel.a!=null){const p=pos(sel.a);el('circle',{cx:p.x,cy:p.y,r:11,fill:'#2f6fdb'});el('text',{x:tegak?p.x+22:p.x,y:tegak?p.y+6:p.y-24,'font-size':17,'font-weight':700,fill:'#2f6fdb','text-anchor':tegak?'start':'middle'},'awal '+fmt(sel.a))}
+ if(sel.b!=null&&sel.tampil){
+  const cur=sel.anim==null?sel.b:sel.anim;const p0=pos(sel.a),p1=pos(cur),naik=sel.b>sel.a,warna=naik?'#c0392b':'#2f6fdb';
+  const off=tegak?-40:-40;
+  if(cur!==sel.a){if(tegak)el('line',{x1:p0.x+off,y1:p0.y,x2:p1.x+off,y2:p1.y,stroke:warna,'stroke-width':5,'marker-end':'url(#pan)'});else el('line',{x1:p0.x,y1:p0.y+off,x2:p1.x,y2:p1.y+off,stroke:warna,'stroke-width':5,'marker-end':'url(#pan)'})}
+  el('circle',{cx:p1.x,cy:p1.y,r:11,fill:warna});
+  if(sel.anim==null)el('text',{x:tegak?p1.x+22:p1.x,y:tegak?p1.y+6:p1.y+52,'font-size':17,'font-weight':700,fill:warna,'text-anchor':tegak?'start':'middle'},'akhir '+fmt(sel.b));
+ }else if(sel.b!=null){const p=pos(sel.b);el('circle',{cx:p.x,cy:p.y,r:11,fill:'none',stroke:'#555','stroke-width':3});el('text',{x:tegak?p.x+22:p.x,y:tegak?p.y+6:p.y+52,'font-size':17,fill:'#555','text-anchor':tegak?'start':'middle'},'akhir '+fmt(sel.b))}
+}
+// ---------- mode tempat
+function kartuBaru(){const s=S();baki=[...s.kartu].sort(()=>Math.random()-.5).slice(0,6).map(([n,v])=>({label:n,v}));ditaruh=[];pilihKartu=null;gambarBaki();gambar();$('#umpanTempat').textContent=''}
+function gambarBaki(){
+ const b=$('#baki');b.innerHTML='';
+ baki.forEach((k,i)=>{const d=document.createElement('div');d.className='kartu'+(pilihKartu===i?' pilih':'');d.textContent=k.label+' '+fmt(k.v)+' '+S().unit;
+  d.addEventListener('pointerdown',e=>mulaiSeret(e,i,d));b.appendChild(d)});
+ if(!baki.length&&ditaruh.length){$('#umpanTempat').className='umpan benar';$('#umpanTempat').textContent='Semua kartu sudah di tempatnya. Mana yang paling rendah? Mana yang paling tinggi?'}
+}
+function svgTitik(cx,cy){const pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;const r=svg.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+function coba(i,p){
+ const k=baki[i],u=$('#umpanTempat'),s=S();const v=snap(nilaiDari(p.x,p.y));
+ if(Math.abs(v-k.v)<=s.tol){baki.splice(i,1);ditaruh.push(k);u.className='umpan benar';u.textContent='Tepat! '+k.label+' di '+fmt(k.v)+' '+s.unit+'.'}
+ else{const arah=tegak?(k.v>v?'lebih ke atas':'lebih ke bawah'):(k.v>v?'lebih ke kanan':'lebih ke kiri');u.className='umpan salah';u.textContent='Belum tepat (kamu menaruh di sekitar '+fmt(v)+'). '+k.label+' ada '+arah+'. Ingat: makin ke bawah 0, makin dingin.'}
+ pilihKartu=null;gambarBaki();gambar();
+}
+function mulaiSeret(e,i,d){
+ e.preventDefault();const sx=e.clientX,sy=e.clientY;let terbang=null;
+ const gerak=ev=>{if(!terbang&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){terbang=d.cloneNode(true);terbang.classList.add('terbang');document.body.appendChild(terbang)}
+  if(terbang){terbang.style.left=(ev.clientX-30)+'px';terbang.style.top=(ev.clientY-24)+'px'}};
+ const lepas=ev=>{window.removeEventListener('pointermove',gerak);window.removeEventListener('pointerup',lepas);
+  if(terbang){terbang.remove();const p=svgTitik(ev.clientX,ev.clientY);if(p)coba(i,p);else gambarBaki()}
+  else{pilihKartu=pilihKartu===i?null:i;gambarBaki()}};
+ window.addEventListener('pointermove',gerak);window.addEventListener('pointerup',lepas);
+}
+svg.addEventListener('pointerdown',e=>{
+ const p=svgTitik(e.clientX,e.clientY);if(!p)return;
+ if(mode==='tempat'&&pilihKartu!=null)coba(pilihKartu,p);
+ if(mode==='selisih'){const v=snap(nilaiDari(p.x,p.y));if(sel.klik%2===0){sel.a=v;sel.b=null;sel.tampil=false;$('#sA').value=v;$('#hasilSelisih').textContent=''}else{sel.b=v;$('#sB').value=v;tampilSelisih()}sel.klik++;gambar()}
+});
+$('#btnKartuBaru').onclick=kartuBaru;
+$('#btnBersih').onclick=()=>{baki=baki.concat(ditaruh);ditaruh=[];gambarBaki();gambar();$('#umpanTempat').textContent=''};
+// ---------- mode urut
+function kotaBaru(){const nama=[...KOTA].sort(()=>Math.random()-.5).slice(0,8);const vs=new Set();kota=nama.map(n=>{let v;do{v=acak(-20,35)}while(vs.has(v));vs.add(v);return{n,v}});urutBenar=false;tukar=null;gambarKota();gambar();$('#umpanUrut').textContent=''}
+function gambarKota(cek){
+ const w=$('#kota');w.innerHTML='';const benar=[...kota].sort((a,b)=>a.v-b.v);
+ kota.forEach((k,i)=>{const d=document.createElement('button');d.className='kartu'+(tukar===i?' pilih':'')+(cek?(k.v===benar[i].v?' ok':' no'):'');d.textContent=(i+1)+'. '+k.n+' '+fmt(k.v)+' °C';
+  d.onclick=()=>{if(tukar==null)tukar=i;else{[kota[tukar],kota[i]]=[kota[i],kota[tukar]];tukar=null;urutBenar=false;gambar()}gambarKota()};w.appendChild(d)});
+}
+$('#btnCekUrut').onclick=()=>{const benar=[...kota].sort((a,b)=>a.v-b.v);const n=kota.filter((k,i)=>k.v===benar[i].v).length;const u=$('#umpanUrut');
+ urutBenar=n===8;u.className='umpan '+(urutBenar?'benar':'salah');u.textContent=urutBenar?'Urutan benar! Lihat posisinya di garis bilangan.':n+' dari 8 kartu sudah di posisi yang benar. Cek lagi yang merah: suhu negatif yang angkanya besar justru lebih dingin.';
+ gambarKota(true);gambar()};
+$('#btnAcakKota').onclick=kotaBaru;
+// ---------- mode selisih
+function tampilSelisih(){
+ const a=sel.a,b=sel.b;if(a==null||b==null)return;sel.tampil=true;const d=b-a,s=S();
+ const t0=performance.now();cancelAnimationFrame(sel.raf);
+ const langkah=now=>{const t=Math.min(1,(now-t0)/1200);sel.anim=t<1?a+(b-a)*t:null;gambar();if(t<1)sel.raf=requestAnimationFrame(langkah)};
+ sel.raf=requestAnimationFrame(langkah);
+ const kata=s.unit==='°C'?(d>0?'naik':'turun'):(d>0?'naik':'turun');const sat=s.unit==='°C'?' derajat':' meter';
+ $('#hasilSelisih').innerHTML=d===0?'Tidak berubah':`${kata} ${Math.abs(d)}${sat}<br><span class="kecil" style="font-size:1rem">${fmt(b)} − ${fmtK(a)} = ${fmt(d)}</span>`;
+}
+$('#btnSelisih').onclick=()=>{const s=S();const a=parseNum($('#sA').value),b=parseNum($('#sB').value);if(isNaN(a)||isNaN(b))return;sel.a=Math.max(s.min,Math.min(s.max,a));sel.b=Math.max(s.min,Math.min(s.max,b));sel.klik=0;tampilSelisih()};
+$('#btnSoalSelisih').onclick=()=>{const s=S();let a,b;do{a=snap(acak(s.min,s.max/2));b=snap(acak(s.min,s.max))}while(a===b||(a>=0&&b>=0));sel.a=a;sel.b=b;sel.tampil=false;sel.anim=null;$('#sA').value=a;$('#sB').value=b;$('#hasilSelisih').textContent='Naik atau turun? Berapa?';gambar()};
+// ---------- kontrol umum
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));
+ ['tempat','urut','selisih'].forEach(m=>$('#p-'+m).classList.toggle('tersembunyi',m!==mode));
+ if(mode==='urut'){if(setK!=='suhu'){setK='suhu';$('#set').value='suhu';kartuBaru()}if(!kota.length)kotaBaru()}
+ $('#set').disabled=mode==='urut';gambar()});
+$('#btnPutar').onclick=()=>{tegak=!tegak;$('#area').className='area '+(tegak?'tegak':'mendatar');$('#btnPutar').textContent='Putar: '+(tegak?'mendatar':'tegak');gambar()};
+$('#btnLawan').onclick=()=>{lawan=!lawan;$('#btnLawan').classList.toggle('aktif',lawan);gambar()};
+$('#btnJarak').onclick=()=>{jarak=!jarak;$('#btnJarak').classList.toggle('aktif',jarak);gambar()};
+$('#set').onchange=()=>{setK=$('#set').value;sel={a:null,b:null,anim:null,tampil:false,klik:0};kartuBaru()};
+kartuBaru();
+</script>
+</body>
+</html>

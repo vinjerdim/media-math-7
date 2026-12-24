@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kas Kelas Bergerak</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.kej{display:grid;grid-template-columns:auto 9rem 8rem 1fr auto;gap:.4rem;align-items:center;margin-bottom:.4rem}
+.kej input[type=number]{width:100%}
+.kej .no{font-weight:700;color:var(--muted)}
+@media(max-width:640px){.kej{grid-template-columns:auto 1fr 1fr auto}.kej .ket{grid-column:2/4}}
+#garis{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.catatan{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Kas Kelas Bergerak</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="tema"><button data-t="kas" class="aktif">Kas kelas</button><button data-t="lift">Lift</button><button data-t="kapal">Kapal selam</button></div>
+<div class="panel">
+<div class="baris" style="margin-bottom:.6rem"><label><span id="lAwal">Kas awal (Rp)</span> <input type="number" id="awal" value="0"></label><button id="btnContoh">Isi contoh cerita</button><label><input type="checkbox" id="tebak" style="width:22px;height:22px;vertical-align:middle"> Mode Tebak</label></div>
+<div id="daftar"></div>
+<div class="baris"><button id="btnTambah">+ Tambah kejadian</button><button id="btnHapusSemua">Hapus semua</button></div>
+</div>
+<div class="panel tersembunyi" id="pTebak"><b>Tebak dulu!</b> Tulis di kertas, lalu ketik di sini: posisi akhir = <input type="number" id="tebakan"> <span id="satuanTebak"></span></div>
+<div class="panel">
+<div class="baris" style="margin-bottom:.6rem"><button class="primer" id="btnPutar">▶ Putar</button><button id="btnLangkah">Satu langkah</button><button id="btnUlang">↺ Dari awal</button></div>
+<svg id="garis" viewBox="0 0 1000 300"></svg>
+<div class="kalimat" id="kalimat"></div>
+<div class="umpan catatan" id="catatan" style="text-align:center"></div>
+</div>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+const TEMA={
+ kas:{awal:'Kas awal (Rp)',naik:'Masuk',turun:'Keluar',sat:'rupiah',step:1000,contoh:{awal:20000,k:[[1,50000,'Iuran minggu ini'],[-1,45000,'Beli spidol dan kertas'],[-1,40000,'Fotokopi lembar kerja'],[1,30000,'Hasil jualan kue'],[-1,10000,'Beli lem']]}},
+ lift:{awal:'Lantai awal',naik:'Naik',turun:'Turun',sat:'lantai',step:1,contoh:{awal:3,k:[[-1,5,'Ke parkiran'],[1,2,'Jemput teman di lantai dasar'],[1,6,'Ke kantin'],[-1,4,'Ke perpustakaan']]}},
+ kapal:{awal:'Kedalaman awal (m)',naik:'Naik',turun:'Turun',sat:'meter',step:1,contoh:{awal:0,k:[[-1,40,'Menyelam'],[-1,25,'Mencari bangkai kapal'],[1,30,'Menghindari karang'],[-1,10,'Mengambil sampel'],[1,45,'Kembali naik']]}}
+};
+let tema='kas',kej=[],tahap=0,anim=null,posAnim=null;
+const T=()=>TEMA[tema];
+function fv(v){if(tema==='kas')return(v<0?'\u2212':'')+'Rp'+Math.abs(v).toLocaleString('id-ID');if(tema==='lift')return v<0?'B'+(-v):v===0?'Lobi (0)':'Lantai '+v;return fmt(v)+' m'}
+const angka=v=>tema==='kas'?(v<0?'\u2212':'')+Math.abs(v).toLocaleString('id-ID'):fmt(v);
+function gambarDaftar(){
+ const d=$('#daftar');d.innerHTML='';
+ kej.forEach((k,i)=>{const r=document.createElement('div');r.className='kej';
+  r.innerHTML=`<span class="no">${i+1}.</span><select><option value="1">${T().naik}</option><option value="-1">${T().turun}</option></select><input type="number" min="0" step="${T().step}" value="${k.n}"><input type="text" class="ket" placeholder="keterangan" value="${k.ket.replace(/"/g,'&quot;')}"><button aria-label="hapus">✕</button>`;
+  const [ ,sel,num,ket,del]=r.children;sel.value=k.arah;sel.onchange=()=>{k.arah=+sel.value;ulang()};num.oninput=()=>{k.n=Math.abs(parseNum(num.value)||0);ulang()};ket.oninput=()=>{k.ket=ket.value};del.onclick=()=>{kej.splice(i,1);gambarDaftar();ulang()};d.appendChild(r)});
+}
+function posisi(){const a=parseNum($('#awal').value)||0;const p=[a];kej.forEach(k=>p.push(p[p.length-1]+k.arah*k.n));return p}
+function skala(p){let lo=Math.min(0,...p),hi=Math.max(0,...p);if(lo===hi){lo-=5;hi+=5}const R=hi-lo;let st=1;const c=[1,2,5];outer:for(let e=0;e<9;e++)for(const m of c){st=m*10**e;if(R/st<=10)break outer}
+ if(tema==='lift')st=1;lo=Math.floor(lo/st)*st-st;hi=Math.ceil(hi/st)*st+st;return{lo,hi,st}}
+function gambar(){
+ const p=posisi(),{lo,hi,st}=skala(p),X=v=>60+(v-lo)*(880/(hi-lo)),Y=200;let h='';
+ h+='<defs><marker id="pn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+ h+=`<rect x="${X(lo)}" y="${Y-6}" width="${X(0)-X(lo)}" height="12" fill="#fde2e2"/>`;
+ h+=`<line x1="40" x2="960" y1="${Y}" y2="${Y}" stroke="#1f2633" stroke-width="3"/>`;
+ const sedikit=(hi-lo)/st<=24;
+ for(let v=lo;v<=hi;v+=st){h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y-10}" y2="${Y+10}" stroke="#1f2633" stroke-width="${v===0?3:1.5}"/>`;
+  if(sedikit)h+=`<text x="${X(v)}" y="${Y+34}" text-anchor="middle" font-size="${tema==='kas'?14:17}" font-weight="${v===0?800:400}" fill="${v<0?'#b02a2a':'#1f2633'}">${tema==='lift'&&v<0?'B'+(-v):angka(v)}</text>`}
+ const n=Math.min(tahap,kej.length);
+ for(let i=0;i<n+(anim!=null?1:0)&&i<kej.length;i++){
+  const a=p[i],b=(anim!=null&&i===n)?posAnim:p[i+1];if(a===b)continue;
+  const naik=kej[i].arah>0,w=naik?'#2a9d5c':'#d94848',x1=X(a),x2=X(b),m=(x1+x2)/2,t=50+(i%3)*28;
+  h+=`<path d="M${x1} ${Y} Q ${m} ${Y-t*2} ${x2} ${Y}" fill="none" stroke="${w}" stroke-width="4" marker-end="url(#pn)"/>`;
+  if(!(anim!=null&&i===n))h+=`<text x="${m}" y="${Y-t-6}" text-anchor="middle" font-size="16" font-weight="700" fill="${w}">${naik?'+':'\u2212'}${angka(kej[i].n)}</text>`;
+ }
+ const cur=anim!=null?posAnim:p[n];h+=`<circle cx="${X(p[0])}" cy="${Y}" r="7" fill="#2f6fdb"/><circle cx="${X(cur)}" cy="${Y}" r="12" fill="${cur<0?'#d94848':'#1f2633'}" stroke="#fff" stroke-width="3"/>`;
+ h+=`<text x="${X(cur)}" y="${Y+62}" text-anchor="middle" font-size="18" font-weight="800" fill="${cur<0?'#b02a2a':'#1f2633'}">${fv(Math.round(cur))}</text>`;
+ $('#garis').innerHTML=h;
+ // kalimat
+ let s=angka(p[0]);for(let i=0;i<n;i++)s+=(kej[i].arah>0?' + ':' \u2212 ')+angka(kej[i].n);
+ $('#kalimat').textContent=n?s+' = '+angka(p[n]):'Posisi awal: '+fv(p[0]);
+ // catatan
+ const sampai=p.slice(0,n+1),min=Math.min(...sampai),c=$('#catatan');
+ if(n===kej.length&&kej.length){
+  let t='Posisi akhir '+fv(p[n])+'. Titik terendah '+fv(min)+'.';
+  if(tema==='kas'&&min<0)t+=' Kas sempat minus!';
+  if($('#tebak').checked){const g=parseNum($('#tebakan').value);t+=isNaN(g)?'':(g===p[n]?' Tebakanmu tepat!':' Tebakanmu '+angka(g)+', selisih '+angka(Math.abs(g-p[n]))+'.')}
+  c.className='umpan catatan '+(min<0?'salah':'benar');c.textContent=t}
+ else if(n&&min<0&&tema==='kas'){c.className='umpan catatan salah';c.textContent='Kas sempat minus!'}else c.textContent='';
+}
+function ulang(){cancelAnimationFrame(anim);anim=null;tahap=0;gambar()}
+function langkah(lanjut){
+ if(tahap>=kej.length){if(lanjut)return;return}
+ const p=posisi(),a=p[tahap],b=p[tahap+1],t0=performance.now(),D=900;
+ const f=now=>{const t=Math.min(1,(now-t0)/D);posAnim=a+(b-a)*t;if(t<1){anim=requestAnimationFrame(f);gambar()}else{anim=null;tahap++;gambar();if(lanjut&&tahap<kej.length)setTimeout(()=>langkah(true),350)}};
+ anim=requestAnimationFrame(f);
+}
+function bolehPutar(){if($('#tebak').checked&&tahap===0&&isNaN(parseNum($('#tebakan').value))){$('#catatan').className='umpan catatan salah';$('#catatan').textContent='Mode Tebak: isi tebakan posisi akhir dulu.';return false}return true}
+$('#btnPutar').onclick=()=>{if(anim!=null||!bolehPutar())return;if(tahap>=kej.length)tahap=0;langkah(true)};
+$('#btnLangkah').onclick=()=>{if(anim!=null||!bolehPutar())return;langkah(false)};
+$('#btnUlang').onclick=ulang;
+$('#btnTambah').onclick=()=>{kej.push({arah:1,n:tema==='kas'?10000:1,ket:''});gambarDaftar();ulang()};
+$('#btnHapusSemua').onclick=()=>{kej=[];gambarDaftar();ulang()};
+$('#btnContoh').onclick=()=>{const c=T().contoh;$('#awal').value=c.awal;kej=c.k.map(([arah,n,ket])=>({arah,n,ket}));gambarDaftar();ulang()};
+$('#awal').oninput=ulang;
+$('#tebak').onchange=()=>{$('#pTebak').classList.toggle('tersembunyi',!$('#tebak').checked);ulang()};
+document.querySelectorAll('#tema button').forEach(b=>b.onclick=()=>{tema=b.dataset.t;document.querySelectorAll('#tema button').forEach(x=>x.classList.toggle('aktif',x===b));$('#lAwal').textContent=T().awal;$('#satuanTebak').textContent=T().sat;$('#btnContoh').click()});
+$('#satuanTebak').textContent=T().sat;$('#btnContoh').click();
+</script>
+</body>
+</html>

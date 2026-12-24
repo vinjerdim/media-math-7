@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buku Nilai Kelas</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+textarea{width:100%;min-height:10rem}
+.daftar-isi{display:grid;gap:.4rem}
+.murid{display:grid;grid-template-columns:2.2rem 1fr auto;gap:.5rem;align-items:center;padding:.35rem .4rem;border-bottom:1px solid var(--line)}
+.murid .no{color:var(--muted);font-weight:700;text-align:right}
+.murid .nama{font-weight:600}
+.pil{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end}
+.pil button{min-width:3.2rem;padding:.3rem .6rem;font-size:.95rem}
+.pil button.on.n1{background:var(--bad);border-color:var(--bad);color:#fff}
+.pil button.on.n2{background:var(--pos);border-color:#c99400;color:#3d2e00}
+.pil button.on.n3{background:var(--ok);border-color:var(--ok);color:#fff}
+.pil button.on.abs{background:#777;border-color:#777;color:#fff}
+.pil input{width:5rem}
+.wrap{overflow:auto;max-height:70vh}
+table{border-collapse:collapse;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.3rem .45rem;text-align:center;white-space:nowrap}
+th{background:#f1f4fa;position:sticky;top:0;z-index:1}
+td.nm,th.nm{text-align:left;position:sticky;left:0;background:#fff;z-index:2}
+th.nm{z-index:3;background:#f1f4fa}
+.c1{background:#fde2e2}.c2{background:#fff3c4}.c3{background:#d9f2e3}.cx{color:#888}
+.ringkas{font-weight:700}
+@media(max-width:560px){.murid{grid-template-columns:1.8rem 1fr}.murid .pil{grid-column:1/-1;justify-content:flex-start}}
+.kol{display:grid;grid-template-columns:1fr auto auto;gap:.4rem;align-items:center;padding:.3rem 0;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Semua unit</a>
+<h1>Buku Nilai Kelas</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="panel baris">
+<label>Kelas <select id="kelas"></select></label>
+<button id="btnKelasBaru">+ Kelas baru</button>
+<button id="btnHapusKelas">Hapus kelas</button>
+<span class="kecil">Data tersimpan di browser perangkat ini. Rutin unduh cadangan.</span>
+</div>
+<div class="tabs" id="tabs">
+<button data-t="isi" class="aktif">Isi nilai</button>
+<button data-t="tabel">Tabel nilai</button>
+<button data-t="rekap">Rekap per TP</button>
+<button data-t="murid">Daftar murid</button>
+<button data-t="kolom">Kolom penilaian</button>
+<button data-t="data">Ekspor dan cadangan</button>
+</div>
+
+<section id="t-isi" class="panel">
+<div class="baris" style="margin-bottom:.6rem"><label style="flex:1;min-width:0">Penilaian <select id="pilKolom" style="width:100%"></select></label></div>
+<div class="kecil" id="ketKolom"></div>
+<div class="daftar-isi" id="isiDaftar"></div>
+<div class="umpan" id="umpanIsi"></div>
+<div id="imporWrap" class="tersembunyi" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem">
+<b>Tempel kode hasil dari media exit ticket</b> <span class="kecil">(satu kode per baris atau dipisah spasi, mis. U1P3-07-80-K4)</span>
+<textarea id="teksKode" style="min-height:6rem" placeholder="U1P3-01-100-XX&#10;U1P3-02-67-XX"></textarea>
+<button class="primer" id="btnImpor">Masukkan nilai</button>
+<div class="umpan" id="umpanImpor"></div>
+</div>
+</section>
+
+<section id="t-tabel" class="panel tersembunyi"><div class="wrap" id="tabel"></div>
+<p class="kecil">Warna: merah = belum, kuning = sebagian, hijau = benar semua atau skor ≥ 75%. "abs" = tidak hadir. Ketuk sel untuk langsung mengisi penilaian itu.</p></section>
+
+<section id="t-rekap" class="panel tersembunyi"><div class="wrap" id="rekap"></div>
+<p class="kecil">Persentase capaian tiap murid per TP. Kategori dihitung: belum 0%, sebagian 50%, benar semua 100%; skor dihitung skor ÷ skor maksimal. Murid tidak hadir tidak dihitung. Sel merah (di bawah 60%) menandai murid yang perlu pendampingan untuk TP itu.</p></section>
+
+<section id="t-murid" class="panel tersembunyi">
+<b>Tempel nama murid, satu nama per baris.</b> Urutan baris menjadi nomor absen.
+<textarea id="teksMurid" placeholder="Adi Saputra&#10;Bunga Lestari&#10;…"></textarea>
+<div class="baris" style="margin-top:.5rem"><button class="primer" id="btnSimpanMurid">Simpan daftar murid</button></div>
+<div class="umpan" id="umpanMurid"></div>
+<p class="kecil">Mengubah nama tidak menghapus nilai selama urutannya sama. Menghapus baris di tengah akan menggeser nilai murid di bawahnya, jadi tambahkan murid baru di baris paling bawah.</p>
+</section>
+
+<section id="t-kolom" class="panel tersembunyi">
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option></select></label><button id="btnPreset">Muat</button></div>
+<div id="daftarKolom"></div>
+<h3 style="margin-bottom:.3rem">Tambah kolom</h3>
+<div class="baris">
+<input type="text" id="kNama" placeholder="mis. U2 P3 Exit ticket" style="width:15rem">
+<input type="text" id="kTP" placeholder="TP, mis. 7.7" style="width:7rem">
+<select id="kJenis"><option value="kat">Kategori: belum / sebagian / benar</option><option value="skor">Skor angka</option></select>
+<input type="number" id="kMaks" placeholder="maks" value="100" min="1">
+<button class="primer" id="btnTambahKolom">Tambah</button>
+</div>
+<div class="umpan" id="umpanKolom"></div>
+</section>
+
+<section id="t-data" class="panel tersembunyi">
+<div class="baris">
+<button class="primer" id="btnCSV">Unduh tabel nilai (CSV untuk Excel)</button>
+<button id="btnCSVRekap">Unduh rekap per TP (CSV)</button>
+</div>
+<div class="baris" style="margin-top:.8rem">
+<button id="btnBackup">Unduh cadangan semua kelas</button>
+<label class="kecil">Pulihkan dari cadangan <input type="file" id="fileRestore" accept=".json,application/json"></label>
+</div>
+<div class="umpan" id="umpanData"></div>
+<p class="kecil">CSV memakai pemisah titik koma agar langsung terbaca di Excel berbahasa Indonesia. Cadangan berisi semua kelas dan bisa dipulihkan di laptop atau HP lain.</p>
+</section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+const KEY='mm7-bukunilai';
+const PRESET={
+ '1':[
+  ['U1 P1 Exit ticket: urutan bilangan','7.1','skor',100,'U1P1'],
+  ['U1 P2 Exit ticket: penjumlahan','7.2','skor',100,'U1P2'],
+  ['U1 P3 Exit ticket: pengurangan','7.2','skor',100,'U1P3'],
+  ['U1 P4 Exit ticket: perkalian','7.3','skor',100,'U1P4'],
+  ['U1 P5 Exit ticket: pembagian dan urutan operasi','7.3','skor',100,'U1P5'],
+  ['U1 P6 Exit ticket: kuadrat dan akar','7.4','skor',100,'U1P6'],
+  ['U1 P7 Exit ticket: masalah cerita','7.5','skor',100,'U1P7'],
+  ['U1 P8 Tes sumatif','7.1–7.5','skor',100,'U1P8'],
+  ['U1 P8 Laporan suhu (rubrik 4 kriteria)','7.5','skor',16]
+ ]};
+let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
+const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const K=()=>db.kelas[db.aktif];
+let kolomAktif=0;
+function pastikanKelas(){if(!Object.keys(db.kelas).length){db.kelas['7A']={murid:[],kolom:[],nilai:{}};db.aktif='7A';simpan()}if(!db.kelas[db.aktif])db.aktif=Object.keys(db.kelas)[0]}
+function isiKelas(){const s=$('#kelas');s.innerHTML='';Object.keys(db.kelas).sort().forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;if(n===db.aktif)o.selected=true;s.appendChild(o)})}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nilai=(m,c)=>{const k=K();return k.nilai[c.id]?k.nilai[c.id][m]:undefined};
+function setNilai(m,c,v){const k=K();if(!k.nilai[c.id])k.nilai[c.id]={};if(v===undefined||v===null||v==='')delete k.nilai[c.id][m];else k.nilai[c.id][m]=v;simpan()}
+function persen(c,v){if(v===undefined||v==='abs')return null;if(c.jenis==='kat')return v===3?100:v===2?50:0;return Math.max(0,Math.min(100,100*v/c.maks))}
+const kelasWarna=(c,v)=>{if(v===undefined)return '';if(v==='abs')return 'cx';const p=persen(c,v);return p>=75?'c3':p>=50?'c2':'c1'};
+const teksNilai=(c,v)=>v===undefined?'':v==='abs'?'abs':c.jenis==='kat'?['','belum','sebagian','benar'][v]:String(v);
+// ---------- isi nilai
+function gambarIsi(){
+ const k=K(),s=$('#pilKolom');s.innerHTML='';
+ if(!k.kolom.length){$('#isiDaftar').innerHTML='<p>Belum ada kolom penilaian. Buka tab <b>Kolom penilaian</b> lalu muat kolom bawaan Unit 1 atau tambah sendiri.</p>';$('#ketKolom').textContent='';return}
+ if(!k.murid.length){$('#isiDaftar').innerHTML='<p>Belum ada murid. Buka tab <b>Daftar murid</b>.</p>';return}
+ kolomAktif=Math.min(kolomAktif,k.kolom.length-1);
+ k.kolom.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c.nama+' (TP '+c.tp+')';if(i===kolomAktif)o.selected=true;s.appendChild(o)});
+ const c=k.kolom[kolomAktif];const terisi=k.murid.filter((_,m)=>nilai(m,c)!==undefined).length;
+ $('#imporWrap').classList.toggle('tersembunyi',c.jenis!=='skor');
+ $('#ketKolom').textContent=(c.jenis==='kat'?'Ketuk kategori hasil exit ticket.':'Ketik skor 0–'+c.maks+'.')+' Terisi '+terisi+' dari '+k.murid.length+' murid.';
+ const d=$('#isiDaftar');d.innerHTML='';
+ k.murid.forEach((nm,m)=>{
+  const r=document.createElement('div');r.className='murid';const v=nilai(m,c);
+  r.innerHTML=`<span class="no">${m+1}</span><span class="nama">${esc(nm)}</span><span class="pil"></span>`;const p=r.querySelector('.pil');
+  if(c.jenis==='kat'){[[1,'Belum'],[2,'Sebagian'],[3,'Benar']].forEach(([n,t])=>{const b=document.createElement('button');b.textContent=t;b.className='n'+n+(v===n?' on':'');b.onclick=()=>{setNilai(m,c,v===n?undefined:n);gambarIsi()};p.appendChild(b)})}
+  else{const i=document.createElement('input');i.type='number';i.min=0;i.max=c.maks;i.value=typeof v==='number'?v:'';i.onchange=()=>{const x=parseNum(i.value);if(isNaN(x)){setNilai(m,c,undefined)}else if(x<0||x>c.maks){$('#umpanIsi').className='umpan salah';$('#umpanIsi').textContent='Skor '+nm+' harus 0–'+c.maks+'.';i.value=typeof v==='number'?v:'';return}else setNilai(m,c,x);$('#umpanIsi').textContent='';gambarIsiKet()};
+   i.onkeydown=e=>{if(e.key==='Enter'){const all=[...d.querySelectorAll('input')];const nx=all[all.indexOf(i)+1];i.blur();if(nx)nx.focus()}};p.appendChild(i)}
+  const a=document.createElement('button');a.textContent='abs';a.title='tidak hadir';a.className='abs'+(v==='abs'?' on':'');a.onclick=()=>{setNilai(m,c,v==='abs'?undefined:'abs');gambarIsi()};p.appendChild(a);
+  d.appendChild(r)});
+}
+function gambarIsiKet(){const k=K(),c=k.kolom[kolomAktif];const terisi=k.murid.filter((_,m)=>nilai(m,c)!==undefined).length;$('#ketKolom').textContent=(c.jenis==='kat'?'Ketuk kategori hasil exit ticket.':'Ketik skor 0–'+c.maks+'.')+' Terisi '+terisi+' dari '+k.murid.length+' murid.'}
+$('#pilKolom').onchange=()=>{kolomAktif=+$('#pilKolom').value;gambarIsi()};
+const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+$('#btnImpor').onclick=()=>{
+ const k=K(),c=k.kolom[kolomAktif],u=$('#umpanImpor');const kode=$('#teksKode').value.toUpperCase().match(/U\d+P\d+-\d+-\d+-[0-9A-Z]{2}/g)||[];
+ if(!kode.length){u.className='umpan salah';u.textContent='Tidak ada kode yang dikenali.';return}
+ const ok=[],gagal=[];
+ kode.forEach(x=>{const [kd,ab,sk,cs]=x.split('-');const absen=+ab,skor=+sk;
+  if(cekSum(`${kd}-${ab}-${sk}`)!==cs){gagal.push(x+' (kode tidak valid)');return}
+  if(c.kode&&c.kode!==kd){gagal.push(x+' (bukan untuk '+c.kode+')');return}
+  if(absen<1||absen>k.murid.length){gagal.push(x+' (absen '+absen+' tidak ada di daftar)');return}
+  setNilai(absen-1,c,Math.min(c.maks,Math.round(skor*c.maks/100)));ok.push(absen)});
+ gambarIsi();u.className='umpan '+(gagal.length?'salah':'benar');u.innerHTML=ok.length+' nilai masuk (absen '+ok.join(', ')+').'+(gagal.length?'<br>Ditolak: '+gagal.join('; '):'');$('#teksKode').value='';
+};
+// ---------- tabel
+function gambarTabel(){
+ const k=K();if(!k.kolom.length||!k.murid.length){$('#tabel').innerHTML='<p>Isi daftar murid dan kolom penilaian dulu.</p>';return}
+ let h='<table><thead><tr><th class="nm">Nama</th>'+k.kolom.map((c,i)=>`<th title="${esc(c.nama)}">${esc(c.nama.replace(/^U\d+ /,''))}<br><span class="kecil">TP ${esc(c.tp)}</span></th>`).join('')+'</tr></thead><tbody>';
+ k.murid.forEach((nm,m)=>{h+=`<tr><td class="nm">${m+1}. ${esc(nm)}</td>`+k.kolom.map((c,i)=>{const v=nilai(m,c);return `<td class="${kelasWarna(c,v)}" data-i="${i}" style="cursor:pointer">${teksNilai(c,v)}</td>`}).join('')+'</tr>'});
+ h+='<tr class="ringkas"><td class="nm">Rata-rata kelas</td>'+k.kolom.map(c=>{const ps=k.murid.map((_,m)=>persen(c,nilai(m,c))).filter(x=>x!=null);return '<td>'+(ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length)+'%':'')+'</td>'}).join('')+'</tr></tbody></table>';
+ $('#tabel').innerHTML=h;$('#tabel').querySelectorAll('td[data-i]').forEach(td=>td.onclick=()=>{kolomAktif=+td.dataset.i;bukaTab('isi')});
+}
+// ---------- rekap
+function hitungRekap(){
+ const k=K();const tps=[...new Set(k.kolom.map(c=>c.tp))];
+ const baris=k.murid.map((nm,m)=>({nm,tp:tps.map(tp=>{const ps=k.kolom.filter(c=>c.tp===tp).map(c=>persen(c,nilai(m,c))).filter(x=>x!=null);return ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length):null})}));
+ return{tps,baris};
+}
+function gambarRekap(){
+ const k=K();if(!k.kolom.length||!k.murid.length){$('#rekap').innerHTML='<p>Isi daftar murid dan kolom penilaian dulu.</p>';return}
+ const {tps,baris}=hitungRekap();const w=p=>p==null?'':p>=75?'c3':p>=60?'c2':'c1';
+ let h='<table><thead><tr><th class="nm">Nama</th>'+tps.map(t=>'<th>TP '+esc(t)+'</th>').join('')+'</tr></thead><tbody>';
+ baris.forEach((b,m)=>{h+=`<tr><td class="nm">${m+1}. ${esc(b.nm)}</td>`+b.tp.map(p=>`<td class="${w(p)}">${p==null?'':p+'%'}</td>`).join('')+'</tr>'});
+ h+='<tr class="ringkas"><td class="nm">Perlu pendampingan</td>'+tps.map((t,j)=>'<td>'+baris.filter(b=>b.tp[j]!=null&&b.tp[j]<60).length+' murid</td>').join('')+'</tr></tbody></table>';
+ $('#rekap').innerHTML=h;
+}
+// ---------- murid
+function gambarMurid(){$('#teksMurid').value=K().murid.join('\n')}
+$('#btnSimpanMurid').onclick=()=>{const l=$('#teksMurid').value.split('\n').map(x=>x.trim()).filter(Boolean);K().murid=l;simpan();$('#umpanMurid').className='umpan benar';$('#umpanMurid').textContent=l.length+' murid tersimpan di kelas '+db.aktif+'.'};
+// ---------- kolom
+let nidK=Date.now();
+function gambarKolom(){
+ const k=K(),d=$('#daftarKolom');d.innerHTML=k.kolom.length?'':'<p class="kecil">Belum ada kolom.</p>';
+ k.kolom.forEach((c,i)=>{const r=document.createElement('div');r.className='kol';r.innerHTML=`<span><b>${esc(c.nama)}</b> <span class="kecil">TP ${esc(c.tp)} · ${c.jenis==='kat'?'kategori':'skor maks '+c.maks}${c.kode?' · kode '+esc(c.kode):''}</span></span>`;
+  const up=document.createElement('button');up.textContent='↑';up.disabled=i===0;up.onclick=()=>{[k.kolom[i-1],k.kolom[i]]=[k.kolom[i],k.kolom[i-1]];simpan();gambarKolom()};
+  const del=document.createElement('button');del.textContent='Hapus';del.onclick=()=>{const ada=k.nilai[c.id]&&Object.keys(k.nilai[c.id]).length;if(ada&&del.textContent!=='Yakin?'){del.textContent='Yakin?';return}k.kolom.splice(i,1);delete k.nilai[c.id];simpan();gambarKolom()};
+  r.append(up,del);d.appendChild(r)});
+}
+function tambahKolom(nama,tp,jenis,maks,kode){K().kolom.push({id:'c'+(nidK++),nama,tp,jenis,maks:jenis==='skor'?(+maks||100):3,kode:kode||''})}
+$('#btnTambahKolom').onclick=()=>{const n=$('#kNama').value.trim(),tp=$('#kTP').value.trim()||'-';if(!n){$('#umpanKolom').className='umpan salah';$('#umpanKolom').textContent='Isi nama penilaian.';return}tambahKolom(n,tp,$('#kJenis').value,$('#kMaks').value);simpan();$('#kNama').value='';$('#umpanKolom').className='umpan benar';$('#umpanKolom').textContent='Kolom ditambahkan.';gambarKolom()};
+$('#kJenis').onchange=()=>$('#kMaks').classList.toggle('tersembunyi',$('#kJenis').value!=='skor');$('#kMaks').classList.add('tersembunyi');
+$('#btnPreset').onclick=()=>{const k=K();const ada=new Set(k.kolom.map(c=>c.nama));let n=0;PRESET[$('#preset').value].forEach(([nm,tp,j,mx,kd])=>{if(!ada.has(nm)){tambahKolom(nm,tp,j,mx,kd);n++}});simpan();$('#umpanKolom').className='umpan benar';$('#umpanKolom').textContent=n?n+' kolom ditambahkan.':'Kolom bawaan sudah ada.';gambarKolom()};
+// ---------- ekspor
+function unduh(nama,isi,tipe){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([isi],{type:tipe}));a.download=nama;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const sel=s=>{s=String(s);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+$('#btnCSV').onclick=()=>{const k=K();const r=[['No','Nama',...k.kolom.map(c=>c.nama+' (TP '+c.tp+')')]];k.murid.forEach((nm,m)=>r.push([m+1,nm,...k.kolom.map(c=>teksNilai(c,nilai(m,c)))]));unduh('nilai-'+db.aktif+'.csv','\ufeff'+r.map(x=>x.map(sel).join(';')).join('\r\n'),'text/csv')};
+$('#btnCSVRekap').onclick=()=>{const {tps,baris}=hitungRekap();const r=[['No','Nama',...tps.map(t=>'TP '+t+' (%)')]];baris.forEach((b,m)=>r.push([m+1,b.nm,...b.tp.map(p=>p==null?'':p)]));unduh('rekap-tp-'+db.aktif+'.csv','\ufeff'+r.map(x=>x.map(sel).join(';')).join('\r\n'),'text/csv')};
+$('#btnBackup').onclick=()=>{const t=new Date().toISOString().slice(0,10);unduh('cadangan-buku-nilai-'+t+'.json',JSON.stringify(db,null,1),'application/json')};
+$('#fileRestore').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.kelas)throw 0;db=d;pastikanKelas();simpan();isiKelas();$('#umpanData').className='umpan benar';$('#umpanData').textContent='Cadangan dipulihkan: '+Object.keys(db.kelas).length+' kelas.'}catch(x){$('#umpanData').className='umpan salah';$('#umpanData').textContent='File cadangan tidak dikenali.'}};r.readAsText(f)};
+// ---------- kelas & tab
+$('#kelas').onchange=()=>{db.aktif=$('#kelas').value;simpan();kolomAktif=0;bukaTab(tabAktif)};
+$('#btnKelasBaru').onclick=()=>{const b=$('#btnKelasBaru');if(!b.dataset.input){const i=document.createElement('input');i.type='text';i.placeholder='nama kelas, mis. 7B';i.style.width='10rem';b.before(i);i.focus();b.textContent='Simpan kelas';b.dataset.input='1';return}
+ const i=b.previousElementSibling;const n=i.value.trim();if(n&&!db.kelas[n]){const lama=K();db.kelas[n]={murid:[],kolom:lama?lama.kolom.map(c=>({...c})):[],nilai:{}};db.aktif=n;simpan()}i.remove();b.textContent='+ Kelas baru';delete b.dataset.input;isiKelas();bukaTab('murid')};
+$('#btnHapusKelas').onclick=()=>{const b=$('#btnHapusKelas');if(b.textContent!=='Yakin hapus '+db.aktif+'?'){b.textContent='Yakin hapus '+db.aktif+'?';setTimeout(()=>b.textContent='Hapus kelas',4000);return}delete db.kelas[db.aktif];db.aktif=null;pastikanKelas();simpan();isiKelas();b.textContent='Hapus kelas';bukaTab(tabAktif)};
+let tabAktif='isi';
+function bukaTab(t){tabAktif=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('aktif',b.dataset.t===t));['isi','tabel','rekap','murid','kolom','data'].forEach(x=>$('#t-'+x).classList.toggle('tersembunyi',x!==t));
+ ({isi:gambarIsi,tabel:gambarTabel,rekap:gambarRekap,murid:gambarMurid,kolom:gambarKolom,data:()=>{}})[t]()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>bukaTab(b.dataset.t));
+pastikanKelas();isiKelas();
+bukaTab(K().murid.length?'isi':'murid');
+</script>
+</body>
+</html>
