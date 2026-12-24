@@ -180,7 +180,7 @@ const P={
 // ---------- kode hasil
 const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
 const pad=n=>String(n).padStart(2,'0');
-const buatKode=(p,absen,skor)=>{const s=`U1P${p}-${pad(absen)}-${skor}`;return s+'-'+cekSum(s)};
+const buatKode=(p,absen,skor)=>{const s=`U1P${p}E-${pad(absen)}-${skor}`;return s+'-'+cekSum(s)};
 // ---------- alur
 let sesi=null; // {p,kelas,absen,nama,latihan,soal,jawab}
 const kunciLS=s=>`mm7-et-u1-${s.kelas.toUpperCase()}-${s.absen}-P${s.p}`;

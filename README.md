@@ -20,6 +20,22 @@ Kuis Review Harian adalah templat untuk semua unit: guru mengetik soal, menampil
 
 ## Penilaian otomatis
 
+Setiap pertemuan Unit 1 punya media yang langsung menghasilkan nilai murid:
+
+| Pertemuan | Media | Mode Nilai |
+|---|---|---|
+| P1 | Garis Bilangan Suhu | 10 kartu suhu dan lawan bilangan ditempatkan di termometer |
+| P2, P3 | Keping Pasangan Nol | 10 soal penjumlahan (P2) atau pengurangan (P3), boleh dibantu papan keping |
+| P4 | Mesin Pola Perkalian | 10 soal perkalian termasuk pola |
+| P5 | Target 0 | 10 kalimat dari kartu, dihitung dengan urutan operasi; langkah berwarna sebagai pembahasan |
+| P6 | Ubin Persegi | 10 soal kuadrat, akar, dan taksiran akar |
+| P7 | Kas Kelas Bergerak | 5 cerita bertahap × 2 pertanyaan; loncatan diputar sebagai pembahasan |
+| P8 | Exit Ticket Unit 1 | Tes sumatif 10 soal |
+
+Cara kerjanya sama di semua media: murid mengisi kelas, nomor absen, dan nama; angka soal diacak per murid; setiap soal dijawab sekali; nilai 0–100 dan kode hasil (mis. `U1P3K-07-80-K4`) langsung keluar dan terkunci di perangkat. Guru menempel kode di Buku Nilai Kelas.
+
+### Exit Ticket Unit 1
+
 `unit-1/exit-ticket.html` dikerjakan murid di HP pada akhir setiap pertemuan (P1–P7) dan sebagai tes sumatif 10 soal (P8):
 
 - Angka soal dibuat acak per murid (berdasarkan kelas dan nomor absen), jadi tiap murid mendapat soal berbeda tetapi tetap sama bila dibuka ulang.
