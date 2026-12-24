@@ -42,6 +42,17 @@ input[type=number]{width:6.5rem}
 .kartu.ok{border-color:var(--ok);background:#e5f6ec}
 .kartu.no{border-color:var(--bad);background:#fde8e8}
 svg text{font-family:system-ui,sans-serif}
+.nilai-form{display:grid;gap:.55rem;max-width:420px}
+.nilai-form label{display:grid;gap:.2rem;font-weight:600}
+.nilai-form input,.nilai-form select{width:100%}
+.nilai-bar{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted);font-weight:700;margin-bottom:.5rem}
+.nilai-hasil{text-align:center}
+.nilai-hasil .skor{font-size:3.6rem;font-weight:800;line-height:1}
+.nilai-hasil .kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.8rem;font-weight:800;letter-spacing:.05em;background:#fffbea;border:2px dashed var(--pos);border-radius:12px;padding:.35rem .8rem;display:inline-block;margin:.4rem 0}
+.nilai-rinci{text-align:left;font-size:.95rem;margin-top:.6rem;max-height:40vh;overflow:auto}
+.nilai-rinci div{padding:.2rem 0;border-bottom:1px solid var(--line)}
+.tab-nilai{border-color:var(--ok)!important;color:var(--ok)}
+.tab-nilai.aktif{background:var(--ok)!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -55,6 +66,7 @@ svg text{font-family:system-ui,sans-serif}
 <button data-m="tempat" class="aktif">Tempatkan kartu</button>
 <button data-m="urut">Urutkan kota</button>
 <button data-m="selisih">Selisih</button>
+<button data-m="nilai" class="tab-nilai">Mode Nilai</button>
 </div>
 <div class="baris panel">
 <button id="btnPutar">Putar: mendatar</button>
@@ -71,6 +83,7 @@ svg text{font-family:system-ui,sans-serif}
 <div class="umpan" id="umpanTempat"></div>
 <div class="baris"><button id="btnKartuBaru">Kartu baru</button><button id="btnBersih">Kosongkan garis</button></div>
 </div>
+<div id="p-nilai" class="panel tersembunyi"><div id="wadahNilai"></div></div>
 <div id="p-urut" class="panel tersembunyi">
 <b>Urutkan suhu 8 kota dari yang terendah ke yang tertinggi.</b> <span class="kecil">Ketuk dua kartu untuk menukar tempatnya.</span>
 <div class="kartu-wadah" id="kota" style="margin-top:.6rem"></div>
@@ -91,6 +104,86 @@ svg text{font-family:system-ui,sans-serif}
 </div>
 </div>
 </main>
+<script>
+/* Modul Mode Nilai: identitas murid, soal acak per murid, nilai 0-100 dan kode hasil */
+const Nilai=(()=>{
+ const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+ const pad=n=>String(n).padStart(2,'0');
+ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let cfg=null,ses=null,w=null;
+ const kodeP=()=>`U${cfg.unit}P${ses.p}${cfg.kodeMedia}`;
+ const kunci=()=>`mm7-nilai-${kodeP()}-${ses.kelas.toUpperCase()}-${ses.absen}`;
+ function init(c){cfg=c;w=document.querySelector(c.wadah);form()}
+ function form(){
+  ses=null;
+  const pil=cfg.pilihan?`<label>Bagian <select id="nlP">${cfg.pilihan.map(([p,t])=>`<option value="${p}">${esc(t)}</option>`).join('')}</select></label>`:'';
+  w.innerHTML=`<div class="nilai-form"><b>Mode Nilai</b><div class="kecil">${cfg.ket}</div>${pil}
+  <label>Kelas <input type="text" id="nlKelas" placeholder="mis. 7A" autocomplete="off"></label>
+  <label>Nomor absen <input type="number" id="nlAbsen" min="1" max="60"></label>
+  <label>Nama <input type="text" id="nlNama" autocomplete="off"></label>
+  <button class="primer" id="nlMulai">Mulai</button><div class="umpan salah" id="nlUmpan"></div></div>`;
+  [['nlKelas','fKelas'],['nlAbsen','fAbsen'],['nlNama','fNama']].forEach(([a,b])=>{const v=localStorage.getItem('mm7-et-'+b);if(v)w.querySelector('#'+a).value=v});
+  w.querySelector('#nlMulai').onclick=()=>{
+   const kelas=w.querySelector('#nlKelas').value.trim(),absen=parseInt(w.querySelector('#nlAbsen').value),nama=w.querySelector('#nlNama').value.trim();
+   if(!kelas||!absen||absen<1||absen>60||!nama){w.querySelector('#nlUmpan').textContent='Lengkapi kelas, nomor absen (1–60), dan nama.';return}
+   localStorage.setItem('mm7-et-fKelas',kelas);localStorage.setItem('mm7-et-fAbsen',absen);localStorage.setItem('mm7-et-fNama',nama);
+   const p=cfg.pilihan?+w.querySelector('#nlP').value:cfg.p;
+   ses={kelas,absen,nama,p,latihan:false};
+   const lama=localStorage.getItem(kunci());if(lama){ses.done=true;hasil(JSON.parse(lama));return}
+   mulai();
+  };
+ }
+ function mulai(){
+  const R=ses.latihan?Math.random:seedRng(`${ses.kelas.toUpperCase()}|${ses.absen}|${kodeP()}`);
+  w.innerHTML=`<div class="nilai-bar"><span>${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen}${ses.latihan?' · LATIHAN':''}</span><span id="nlProg"></span></div><div id="nlIsi"></div>`;
+  cfg.mulai(R,w.querySelector('#nlIsi'),ses);
+ }
+ function progres(i,n,benar){const e=w&&w.querySelector('#nlProg');if(e)e.textContent=`Soal ${i} dari ${n} · benar ${benar}`}
+ function selesai(dapat,total,rincian){
+  const skor=Math.round(100*dapat/total);const d={skor,rincian:rincian||[],waktu:new Date().toLocaleString('id-ID')};
+  if(!ses.latihan){const s=`${kodeP()}-${pad(ses.absen)}-${skor}`;d.kode=s+'-'+cekSum(s);localStorage.setItem(kunci(),JSON.stringify(d))}
+  ses.done=true;hasil(d);if(cfg.akhir)cfg.akhir();
+ }
+ function hasil(d){
+  const s=d.skor;
+  w.innerHTML=`<div class="nilai-hasil"><div class="kecil">${esc(cfg.judul(ses.p))} · ${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen} · ${esc(d.waktu||'')}${ses.latihan?' · LATIHAN':''}</div>
+  <div class="skor ${s===100?'benar':s>=50?'':'salah'}">${s}</div><div style="font-weight:700">${s===100?'Benar semua':s>=50?'Sebagian benar':'Belum, perlu diulang'}</div>
+  ${d.kode?`<div class="kecil" style="margin-top:.5rem">Kode hasil (tulis di kertas atau tunjukkan ke guru)</div><div class="kode">${d.kode}</div>`:''}
+  <div class="baris" style="justify-content:center;margin-top:.5rem"><button id="nlLatihan">Latihan lagi (tidak dinilai)</button><button id="nlSelesai">Selesai</button></div>
+  ${d.rincian.length?'<div class="nilai-rinci">'+d.rincian.map(x=>`<div>${x}</div>`).join('')+'</div>':''}</div>`;
+  w.querySelector('#nlLatihan').onclick=()=>{ses={...ses,latihan:true,done:false};mulai()};
+  w.querySelector('#nlSelesai').onclick=()=>{if(cfg.akhir)cfg.akhir();form()};
+ }
+ /* kuis berurutan: daftar {teks, jawab (angka atau [a,b]), label?, kunci?, tampil?(isi,benar)} */
+ function kuis(isi,daftar){
+  let i=0,benar=0;const rinci=[];
+  const norm=v=>{v=String(v).trim().replace(/\u2212/g,'-').replace(/\./g,'').replace(',','.');return v===''||isNaN(+v)?NaN:+v};
+  const tulisAngka=n=>n<0?'\u2212'+Math.abs(n):String(n);
+  function satu(){
+   const q=daftar[i];progres(i+1,daftar.length,benar);const ganda=Array.isArray(q.jawab);
+   isi.innerHTML=`<div style="font-size:1.4rem;font-weight:700;margin:.3rem 0 .6rem;white-space:pre-line">${q.teks}</div>
+   <div class="baris">${ganda?`<input type="text" class="nlIn" placeholder="${q.label?q.label[0]:''}"> <span>${q.sambung||'dan'}</span> <input type="text" class="nlIn" placeholder="${q.label?q.label[1]:''}">`:`<input type="text" class="nlIn" placeholder="jawaban">`}<button class="primer" id="nlCek">Periksa</button></div>
+   <div class="umpan" id="nlFb"></div><div id="nlTampil"></div><button class="primer tersembunyi" id="nlNext">${i<daftar.length-1?'Soal berikutnya →':'Lihat nilai'}</button>`;
+   const ins=[...isi.querySelectorAll('.nlIn')];ins[0].focus();
+   ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else isi.querySelector('#nlCek').click()}});
+   isi.querySelector('#nlCek').onclick=()=>{
+    const v=ins.map(x=>norm(x.value));if(v.some(isNaN))return;
+    const ok=ganda?(q.urutBebas?((v[0]===q.jawab[0]&&v[1]===q.jawab[1])||(v[0]===q.jawab[1]&&v[1]===q.jawab[0])):(v[0]===q.jawab[0]&&v[1]===q.jawab[1])):v[0]===q.jawab;
+    if(ok)benar++;ins.forEach(x=>x.disabled=true);isi.querySelector('#nlCek').disabled=true;
+    const kt=q.kunci||(ganda?q.jawab.map(tulisAngka).join(' dan '):tulisAngka(q.jawab));
+    const fb=isi.querySelector('#nlFb');fb.className='umpan '+(ok?'benar':'salah');fb.textContent=ok?'✓ Benar':'✗ Belum tepat. Jawaban: '+kt;
+    rinci.push(`${ok?'✓':'✗'} ${i+1}. ${q.teks.replace(/<[^>]+>/g,'').replace(/\n/g,' ')} → ${ok?'benar':'jawabanmu '+ins.map(x=>x.value).join(' dan ')+', kunci '+kt}`);
+    if(q.tampil)q.tampil(isi.querySelector('#nlTampil'),ok);
+    progres(i+1,daftar.length,benar);const nx=isi.querySelector('#nlNext');nx.classList.remove('tersembunyi');nx.focus();
+    nx.onclick=()=>{i++;if(i<daftar.length)satu();else selesai(benar,daftar.length,rinci)};
+   };
+  }
+  satu();
+ }
+ return{init,progres,selesai,form,kuis,aktif:()=>!!(ses&&!ses.done)};
+})();
+</script>
 <script>
 const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
 const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
@@ -128,7 +221,7 @@ function gambar(){
   if(tegak)el('line',{x1:p.x-L,y1:p.y,x2:p.x+L,y2:p.y,stroke:'#1f2633','stroke-width':besar?2:1});else el('line',{x1:p.x,y1:p.y-L,x2:p.x,y2:p.y+L,stroke:'#1f2633','stroke-width':besar?2:1});
   if(besar){const tx=tegak?el('text',{x:p.x-24,y:p.y+6,'text-anchor':'end','font-size':18,'font-weight':v===0?800:500,fill:v<0?'#b02a2a':'#1f2633'},fmt(v)):el('text',{x:p.x,y:p.y+40,'text-anchor':'middle','font-size':18,'font-weight':v===0?800:500,fill:v<0?'#b02a2a':'#1f2633'},fmt(v))}}
  // titik yang ditaruh
- const titik=mode==='urut'&&urutBenar?kota.map(k=>({label:k.n,v:k.v})):mode==='tempat'?ditaruh:[];
+ const titik=mode==='urut'&&urutBenar?kota.map(k=>({label:k.n,v:k.v})):(mode==='tempat'||mode==='nilai')?ditaruh:[];
  titik.forEach((d,i)=>{
   if(jarak){const z=pos(0),p=pos(d.v),off=tegak?30+(i%4)*16:80+(i%4)*18;
    if(d.v!==0){if(tegak)el('line',{x1:z.x+off,y1:z.y,x2:p.x+off,y2:p.y,stroke:'#7a4fd6','stroke-width':3,'marker-end':'url(#pan)'});else el('line',{x1:z.x,y1:z.y+off,x2:p.x,y2:p.y+off,stroke:'#7a4fd6','stroke-width':3,'marker-end':'url(#pan)'});
@@ -156,13 +249,14 @@ function gambarSelisih(){
 // ---------- mode tempat
 function kartuBaru(){const s=S();baki=[...s.kartu].sort(()=>Math.random()-.5).slice(0,6).map(([n,v])=>({label:n,v}));ditaruh=[];pilihKartu=null;gambarBaki();gambar();$('#umpanTempat').textContent=''}
 function gambarBaki(){
- const b=$('#baki');b.innerHTML='';
- baki.forEach((k,i)=>{const d=document.createElement('div');d.className='kartu'+(pilihKartu===i?' pilih':'');d.textContent=k.label+' '+fmt(k.v)+' '+S().unit;
+ const b=ujian?$('#bakiNilai'):$('#baki');if(!b)return;b.innerHTML='';
+ baki.forEach((k,i)=>{const d=document.createElement('div');d.className='kartu'+(pilihKartu===i?' pilih':'');d.textContent=k.teks||(k.label+' '+fmt(k.v)+' '+S().unit);
   d.addEventListener('pointerdown',e=>mulaiSeret(e,i,d));b.appendChild(d)});
- if(!baki.length&&ditaruh.length){$('#umpanTempat').className='umpan benar';$('#umpanTempat').textContent='Semua kartu sudah di tempatnya. Mana yang paling rendah? Mana yang paling tinggi?'}
+ if(!ujian&&!baki.length&&ditaruh.length){$('#umpanTempat').className='umpan benar';$('#umpanTempat').textContent='Semua kartu sudah di tempatnya. Mana yang paling rendah? Mana yang paling tinggi?'}
 }
 function svgTitik(cx,cy){const pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;const r=svg.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return null;return pt.matrixTransform(svg.getScreenCTM().inverse())}
 function coba(i,p){
+ if(ujian)return cobaUjian(p);
  const k=baki[i],u=$('#umpanTempat'),s=S();const v=snap(nilaiDari(p.x,p.y));
  if(Math.abs(v-k.v)<=s.tol){baki.splice(i,1);ditaruh.push(k);u.className='umpan benar';u.textContent='Tepat! '+k.label+' di '+fmt(k.v)+' '+s.unit+'.'}
  else{const arah=tegak?(k.v>v?'lebih ke atas':'lebih ke bawah'):(k.v>v?'lebih ke kanan':'lebih ke kiri');u.className='umpan salah';u.textContent='Belum tepat (kamu menaruh di sekitar '+fmt(v)+'). '+k.label+' ada '+arah+'. Ingat: makin ke bawah 0, makin dingin.'}
@@ -179,7 +273,7 @@ function mulaiSeret(e,i,d){
 }
 svg.addEventListener('pointerdown',e=>{
  const p=svgTitik(e.clientX,e.clientY);if(!p)return;
- if(mode==='tempat'&&pilihKartu!=null)coba(pilihKartu,p);
+ if((mode==='tempat'||mode==='nilai')&&pilihKartu!=null)coba(pilihKartu,p);
  if(mode==='selisih'){const v=snap(nilaiDari(p.x,p.y));if(sel.klik%2===0){sel.a=v;sel.b=null;sel.tampil=false;$('#sA').value=v;$('#hasilSelisih').textContent=''}else{sel.b=v;$('#sB').value=v;tampilSelisih()}sel.klik++;gambar()}
 });
 $('#btnKartuBaru').onclick=kartuBaru;
@@ -208,13 +302,41 @@ $('#btnSelisih').onclick=()=>{const s=S();const a=parseNum($('#sA').value),b=par
 $('#btnSoalSelisih').onclick=()=>{const s=S();let a,b;do{a=snap(acak(s.min,s.max/2));b=snap(acak(s.min,s.max))}while(a===b||(a>=0&&b>=0));sel.a=a;sel.b=b;sel.tampil=false;sel.anim=null;$('#sA').value=a;$('#sB').value=b;$('#hasilSelisih').textContent='Naik atau turun? Berapa?';gambar()};
 // ---------- kontrol umum
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));
- ['tempat','urut','selisih'].forEach(m=>$('#p-'+m).classList.toggle('tersembunyi',m!==mode));
+ ['tempat','urut','selisih','nilai'].forEach(m=>$('#p-'+m).classList.toggle('tersembunyi',m!==mode));
+ if(mode==='nilai'&&setK!=='suhu'){setK='suhu';$('#set').value='suhu';kartuBaru()}
+ if(mode!=='nilai'&&ujian){ujian=null;Nilai.form();kartuBaru()}
  if(mode==='urut'){if(setK!=='suhu'){setK='suhu';$('#set').value='suhu';kartuBaru()}if(!kota.length)kotaBaru()}
- $('#set').disabled=mode==='urut';gambar()});
+ $('#set').disabled=mode==='urut'||mode==='nilai';gambar()});
 $('#btnPutar').onclick=()=>{tegak=!tegak;$('#area').className='area '+(tegak?'tegak':'mendatar');$('#btnPutar').textContent='Putar: '+(tegak?'mendatar':'tegak');gambar()};
 $('#btnLawan').onclick=()=>{lawan=!lawan;$('#btnLawan').classList.toggle('aktif',lawan);gambar()};
 $('#btnJarak').onclick=()=>{jarak=!jarak;$('#btnJarak').classList.toggle('aktif',jarak);gambar()};
 $('#set').onchange=()=>{setK=$('#set').value;sel={a:null,b:null,anim:null,tampil:false,klik:0};kartuBaru()};
+let ujian=null;
+function soalUjian(){
+ const q=ujian.d[ujian.i];Nilai.progres(ujian.i+1,ujian.d.length,ujian.benar);
+ ujian.isi.innerHTML=`<div style="font-size:1.2rem;font-weight:700;margin-bottom:.5rem">${q.tanya}</div><div class="kartu-wadah" id="bakiNilai"></div><div class="kecil">Seret kartu ke garis, atau ketuk kartu lalu ketuk garis. Hanya satu kesempatan.</div><div class="umpan" id="umpanNilai"></div><button class="primer tersembunyi" id="nlLanjut">${ujian.i<ujian.d.length-1?'Soal berikutnya →':'Lihat nilai'}</button>`;
+ baki=[q];pilihKartu=null;gambarBaki();gambar();
+}
+function cobaUjian(p){
+ const q=ujian.d[ujian.i],s=S(),v=snap(nilaiDari(p.x,p.y)),ok=Math.abs(v-q.v)<=s.tol;
+ if(ok)ujian.benar++;baki=[];ditaruh.push({label:q.label,v:q.v});pilihKartu=null;gambarBaki();gambar();
+ ujian.rinci.push(`${ok?'✓':'✗'} ${ujian.i+1}. ${q.tanya} → ${ok?'benar':'kamu menaruh di '+fmt(v)+', seharusnya '+fmt(q.v)}`);
+ const u=$('#umpanNilai');u.className='umpan '+(ok?'benar':'salah');u.textContent=ok?'✓ Tepat di '+fmt(q.v)+' °C':'✗ Kamu menaruh di sekitar '+fmt(v)+'. Tempat yang benar: '+fmt(q.v)+' (titik hijau).';
+ Nilai.progres(ujian.i+1,ujian.d.length,ujian.benar);const nx=$('#nlLanjut');nx.classList.remove('tersembunyi');
+ nx.onclick=()=>{ujian.i++;if(ujian.i<ujian.d.length)soalUjian();else{const u2=ujian;ujian=null;Nilai.selesai(u2.benar,u2.d.length,u2.rinci);ditaruh=[];gambar()}};
+}
+Nilai.init({wadah:'#wadahNilai',unit:1,p:1,kodeMedia:'G',judul:()=>'P1 · Garis Bilangan Suhu',
+ ket:'10 kartu: tempatkan suhu kota dan lawan bilangan di termometer. Angka berbeda untuk tiap murid dan setiap kartu hanya bisa ditaruh sekali.',
+ mulai:(R,isi)=>{const r=(a,b)=>a+Math.floor(R()*(b-a+1));setK='suhu';$('#set').value='suhu';ditaruh=[];
+  const kota=['Seoul','Moskow','Oslo','Tokyo','Jakarta','Bandung','Wamena','Kairo','London','Toronto','Beijing','Helsinki'];
+  for(let i=kota.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[kota[i],kota[j]]=[kota[j],kota[i]]}
+  const pakai=new Set();const ambil=(a,b)=>{let v;do{v=r(a,b)}while(pakai.has(v)||v===0);pakai.add(v);return v};
+  const d=[];
+  for(let i=0;i<7;i++){const v=i<4?ambil(-19,-1):ambil(1,38);d.push({label:kota[i],v,teks:kota[i]+' '+fmt(v)+' °C',tanya:`Tempatkan suhu ${kota[i]}: ${fmt(v)} °C`})}
+  for(let i=0;i<3;i++){const x=i<2?ambil(2,19):-ambil(2,19);const v=-x;d.push({label:'lawan '+fmt(x),v,teks:'lawan dari '+fmt(x),tanya:`Tempatkan lawan dari ${fmt(x)}`})}
+  for(let i=d.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  ujian={d,i:0,benar:0,rinci:[],isi};soalUjian()},
+ akhir:()=>{ujian=null;ditaruh=[];baki=[];gambar()}});
 kartuBaru();
 </script>
 </body>

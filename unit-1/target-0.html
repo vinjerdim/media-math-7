@@ -44,6 +44,17 @@ input[type=number]{width:6.5rem}
 .langkah{font-size:1.35rem;line-height:1.9;text-align:center}
 .langkah mark{padding:0 .25rem;border-radius:6px}
 mark.kali{background:#e7dcff}mark.tambah{background:#ffe3bf}mark.kurung{background:#d6f0e0}
+.nilai-form{display:grid;gap:.55rem;max-width:420px}
+.nilai-form label{display:grid;gap:.2rem;font-weight:600}
+.nilai-form input,.nilai-form select{width:100%}
+.nilai-bar{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted);font-weight:700;margin-bottom:.5rem}
+.nilai-hasil{text-align:center}
+.nilai-hasil .skor{font-size:3.6rem;font-weight:800;line-height:1}
+.nilai-hasil .kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.8rem;font-weight:800;letter-spacing:.05em;background:#fffbea;border:2px dashed var(--pos);border-radius:12px;padding:.35rem .8rem;display:inline-block;margin:.4rem 0}
+.nilai-rinci{text-align:left;font-size:.95rem;margin-top:.6rem;max-height:40vh;overflow:auto}
+.nilai-rinci div{padding:.2rem 0;border-bottom:1px solid var(--line)}
+.tab-nilai{border-color:var(--ok)!important;color:var(--ok)}
+.tab-nilai.aktif{background:var(--ok)!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -57,9 +68,11 @@ mark.kali{background:#e7dcff}mark.tambah{background:#ffe3bf}mark.kurung{backgrou
 <label>Mode <select id="mode"><option value="4">Kelas: 4 kelompok bergiliran</option><option value="2">Berpasangan: 2 pemain</option></select></label>
 <label>Target <input type="number" id="target" value="0" min="-20" max="20"></label>
 <button id="btnMulai">Mulai ulang permainan</button>
+<button id="btnNilai" class="tab-nilai">Mode Nilai (individu)</button>
 </div>
-<div class="panel"><div class="skor" id="skor"></div></div>
-<div class="panel">
+<div class="panel tersembunyi" id="pNilai"><div id="wadahNilai"></div></div>
+<div class="panel" id="pSkor"><div class="skor" id="skor"></div></div>
+<div class="panel" id="pMain">
 <div class="target">Target: <b id="tTampil">0</b></div>
 <p class="kecil" style="text-align:center">Pakai keempat kartu tepat satu kali. Susun kalimat yang hasilnya sedekat mungkin dengan target. Pembagian harus menghasilkan bilangan bulat.</p>
 <div class="kartu4" id="kartu"></div>
@@ -71,6 +84,86 @@ mark.kali{background:#e7dcff}mark.tambah{background:#ffe3bf}mark.kurung{backgrou
 <div class="baris" style="justify-content:center"><button class="primer tersembunyi" id="btnLanjut">Giliran berikutnya →</button><button id="btnLewat">Kartu baru (lewati)</button></div>
 </div>
 </main>
+<script>
+/* Modul Mode Nilai: identitas murid, soal acak per murid, nilai 0-100 dan kode hasil */
+const Nilai=(()=>{
+ const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+ const pad=n=>String(n).padStart(2,'0');
+ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let cfg=null,ses=null,w=null;
+ const kodeP=()=>`U${cfg.unit}P${ses.p}${cfg.kodeMedia}`;
+ const kunci=()=>`mm7-nilai-${kodeP()}-${ses.kelas.toUpperCase()}-${ses.absen}`;
+ function init(c){cfg=c;w=document.querySelector(c.wadah);form()}
+ function form(){
+  ses=null;
+  const pil=cfg.pilihan?`<label>Bagian <select id="nlP">${cfg.pilihan.map(([p,t])=>`<option value="${p}">${esc(t)}</option>`).join('')}</select></label>`:'';
+  w.innerHTML=`<div class="nilai-form"><b>Mode Nilai</b><div class="kecil">${cfg.ket}</div>${pil}
+  <label>Kelas <input type="text" id="nlKelas" placeholder="mis. 7A" autocomplete="off"></label>
+  <label>Nomor absen <input type="number" id="nlAbsen" min="1" max="60"></label>
+  <label>Nama <input type="text" id="nlNama" autocomplete="off"></label>
+  <button class="primer" id="nlMulai">Mulai</button><div class="umpan salah" id="nlUmpan"></div></div>`;
+  [['nlKelas','fKelas'],['nlAbsen','fAbsen'],['nlNama','fNama']].forEach(([a,b])=>{const v=localStorage.getItem('mm7-et-'+b);if(v)w.querySelector('#'+a).value=v});
+  w.querySelector('#nlMulai').onclick=()=>{
+   const kelas=w.querySelector('#nlKelas').value.trim(),absen=parseInt(w.querySelector('#nlAbsen').value),nama=w.querySelector('#nlNama').value.trim();
+   if(!kelas||!absen||absen<1||absen>60||!nama){w.querySelector('#nlUmpan').textContent='Lengkapi kelas, nomor absen (1–60), dan nama.';return}
+   localStorage.setItem('mm7-et-fKelas',kelas);localStorage.setItem('mm7-et-fAbsen',absen);localStorage.setItem('mm7-et-fNama',nama);
+   const p=cfg.pilihan?+w.querySelector('#nlP').value:cfg.p;
+   ses={kelas,absen,nama,p,latihan:false};
+   const lama=localStorage.getItem(kunci());if(lama){ses.done=true;hasil(JSON.parse(lama));return}
+   mulai();
+  };
+ }
+ function mulai(){
+  const R=ses.latihan?Math.random:seedRng(`${ses.kelas.toUpperCase()}|${ses.absen}|${kodeP()}`);
+  w.innerHTML=`<div class="nilai-bar"><span>${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen}${ses.latihan?' · LATIHAN':''}</span><span id="nlProg"></span></div><div id="nlIsi"></div>`;
+  cfg.mulai(R,w.querySelector('#nlIsi'),ses);
+ }
+ function progres(i,n,benar){const e=w&&w.querySelector('#nlProg');if(e)e.textContent=`Soal ${i} dari ${n} · benar ${benar}`}
+ function selesai(dapat,total,rincian){
+  const skor=Math.round(100*dapat/total);const d={skor,rincian:rincian||[],waktu:new Date().toLocaleString('id-ID')};
+  if(!ses.latihan){const s=`${kodeP()}-${pad(ses.absen)}-${skor}`;d.kode=s+'-'+cekSum(s);localStorage.setItem(kunci(),JSON.stringify(d))}
+  ses.done=true;hasil(d);if(cfg.akhir)cfg.akhir();
+ }
+ function hasil(d){
+  const s=d.skor;
+  w.innerHTML=`<div class="nilai-hasil"><div class="kecil">${esc(cfg.judul(ses.p))} · ${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen} · ${esc(d.waktu||'')}${ses.latihan?' · LATIHAN':''}</div>
+  <div class="skor ${s===100?'benar':s>=50?'':'salah'}">${s}</div><div style="font-weight:700">${s===100?'Benar semua':s>=50?'Sebagian benar':'Belum, perlu diulang'}</div>
+  ${d.kode?`<div class="kecil" style="margin-top:.5rem">Kode hasil (tulis di kertas atau tunjukkan ke guru)</div><div class="kode">${d.kode}</div>`:''}
+  <div class="baris" style="justify-content:center;margin-top:.5rem"><button id="nlLatihan">Latihan lagi (tidak dinilai)</button><button id="nlSelesai">Selesai</button></div>
+  ${d.rincian.length?'<div class="nilai-rinci">'+d.rincian.map(x=>`<div>${x}</div>`).join('')+'</div>':''}</div>`;
+  w.querySelector('#nlLatihan').onclick=()=>{ses={...ses,latihan:true,done:false};mulai()};
+  w.querySelector('#nlSelesai').onclick=()=>{if(cfg.akhir)cfg.akhir();form()};
+ }
+ /* kuis berurutan: daftar {teks, jawab (angka atau [a,b]), label?, kunci?, tampil?(isi,benar)} */
+ function kuis(isi,daftar){
+  let i=0,benar=0;const rinci=[];
+  const norm=v=>{v=String(v).trim().replace(/\u2212/g,'-').replace(/\./g,'').replace(',','.');return v===''||isNaN(+v)?NaN:+v};
+  const tulisAngka=n=>n<0?'\u2212'+Math.abs(n):String(n);
+  function satu(){
+   const q=daftar[i];progres(i+1,daftar.length,benar);const ganda=Array.isArray(q.jawab);
+   isi.innerHTML=`<div style="font-size:1.4rem;font-weight:700;margin:.3rem 0 .6rem;white-space:pre-line">${q.teks}</div>
+   <div class="baris">${ganda?`<input type="text" class="nlIn" placeholder="${q.label?q.label[0]:''}"> <span>${q.sambung||'dan'}</span> <input type="text" class="nlIn" placeholder="${q.label?q.label[1]:''}">`:`<input type="text" class="nlIn" placeholder="jawaban">`}<button class="primer" id="nlCek">Periksa</button></div>
+   <div class="umpan" id="nlFb"></div><div id="nlTampil"></div><button class="primer tersembunyi" id="nlNext">${i<daftar.length-1?'Soal berikutnya →':'Lihat nilai'}</button>`;
+   const ins=[...isi.querySelectorAll('.nlIn')];ins[0].focus();
+   ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else isi.querySelector('#nlCek').click()}});
+   isi.querySelector('#nlCek').onclick=()=>{
+    const v=ins.map(x=>norm(x.value));if(v.some(isNaN))return;
+    const ok=ganda?(q.urutBebas?((v[0]===q.jawab[0]&&v[1]===q.jawab[1])||(v[0]===q.jawab[1]&&v[1]===q.jawab[0])):(v[0]===q.jawab[0]&&v[1]===q.jawab[1])):v[0]===q.jawab;
+    if(ok)benar++;ins.forEach(x=>x.disabled=true);isi.querySelector('#nlCek').disabled=true;
+    const kt=q.kunci||(ganda?q.jawab.map(tulisAngka).join(' dan '):tulisAngka(q.jawab));
+    const fb=isi.querySelector('#nlFb');fb.className='umpan '+(ok?'benar':'salah');fb.textContent=ok?'✓ Benar':'✗ Belum tepat. Jawaban: '+kt;
+    rinci.push(`${ok?'✓':'✗'} ${i+1}. ${q.teks.replace(/<[^>]+>/g,'').replace(/\n/g,' ')} → ${ok?'benar':'jawabanmu '+ins.map(x=>x.value).join(' dan ')+', kunci '+kt}`);
+    if(q.tampil)q.tampil(isi.querySelector('#nlTampil'),ok);
+    progres(i+1,daftar.length,benar);const nx=isi.querySelector('#nlNext');nx.classList.remove('tersembunyi');nx.focus();
+    nx.onclick=()=>{i++;if(i<daftar.length)satu();else selesai(benar,daftar.length,rinci)};
+   };
+  }
+  satu();
+ }
+ return{init,progres,selesai,form,kuis,aktif:()=>!!(ses&&!ses.done)};
+})();
+</script>
 <script>
 const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
 const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
@@ -133,6 +226,20 @@ $('#btnHapus').onclick=()=>{if(!selesai){tok.pop();gambar()}};
 $('#btnBersih').onclick=()=>{if(!selesai){tok=[];gambar()}};
 $('#btnMulai').onclick=mulai;$('#mode').onchange=mulai;$('#target').onchange=()=>$('#tTampil').textContent=fmt(target());
 mulai();
+let modeNilai=false;
+$('#btnNilai').onclick=()=>{modeNilai=!modeNilai;$('#btnNilai').classList.toggle('aktif',modeNilai);['pSkor','pMain'].forEach(id=>$('#'+id).classList.toggle('tersembunyi',modeNilai));$('#pNilai').classList.toggle('tersembunyi',!modeNilai)};
+Nilai.init({wadah:'#wadahNilai',unit:1,p:5,kodeMedia:'T',judul:()=>'P5 · Target 0 (urutan operasi)',
+ ket:'10 kalimat matematika dari kartu Target 0. Hitung hasilnya dengan urutan operasi yang benar. Angka soal berbeda untuk tiap murid dan setiap soal hanya bisa dijawab sekali.',
+ mulai:(R,isi)=>{const r=(a,b)=>a+Math.floor(R()*(b-a+1)),nz=()=>{let x;do{x=r(-10,10)}while(x===0);return x};
+  const OPS=['+','−','×',':'],op=()=>({t:'op',v:OPS[Math.floor(R()*4)]}),n=()=>({t:'n',v:nz()});
+  const pola=[()=>[n(),op(),n(),op(),n()],()=>[n(),op(),{t:'(',v:'('},n(),op(),n(),{t:')',v:')'}],()=>[{t:'(',v:'('},n(),op(),n(),{t:')',v:')'},op(),n()],()=>[n(),op(),n(),op(),n(),op(),n()]];
+  const d=[];let aman=0;
+  while(d.length<10&&aman++<5000){const ts=pola[d.length%4]();
+   const adaKali=ts.some(t=>t.v==='×'||t.v===':'),adaTambah=ts.some(t=>t.v==='+'||t.v==='−');if(!adaKali||!adaTambah)continue;
+   if(d.length<4&&!ts.some(t=>t.v===':')&&d.length%2===0)continue;
+   let h;try{h=hitungLangkah(ts)}catch(e){continue}if(Math.abs(h.hasil)>60)continue;
+   d.push({teks:tulis(ts)+' = …',jawab:h.hasil,tampil:el=>{el.innerHTML='<div class="langkah">'+h.langkah.map(x=>x+' =').join('<br>')+'<br><b>'+fmt(h.hasil)+'</b></div>'}})}
+  Nilai.kuis(isi,d)}});
 </script>
 </body>
 </html>

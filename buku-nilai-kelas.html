@@ -81,7 +81,7 @@ th.nm{z-index:3;background:#f1f4fa}
 <div class="daftar-isi" id="isiDaftar"></div>
 <div class="umpan" id="umpanIsi"></div>
 <div id="imporWrap" class="tersembunyi" style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem">
-<b>Tempel kode hasil dari media exit ticket</b> <span class="kecil">(satu kode per baris atau dipisah spasi, mis. U1P3-07-80-K4)</span>
+<b>Tempel kode hasil murid</b> <span class="kecil">(dari Mode Nilai di media atau dari Exit Ticket; satu kode per baris atau dipisah spasi, mis. U1P3K-07-80-K4)</span>
 <textarea id="teksKode" style="min-height:6rem" placeholder="U1P3-01-100-XX&#10;U1P3-02-67-XX"></textarea>
 <button class="primer" id="btnImpor">Masukkan nilai</button>
 <div class="umpan" id="umpanImpor"></div>
@@ -141,13 +141,13 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
 const KEY='mm7-bukunilai';
 const PRESET={
  '1':[
-  ['U1 P1 Exit ticket: urutan bilangan','7.1','skor',100,'U1P1'],
-  ['U1 P2 Exit ticket: penjumlahan','7.2','skor',100,'U1P2'],
-  ['U1 P3 Exit ticket: pengurangan','7.2','skor',100,'U1P3'],
-  ['U1 P4 Exit ticket: perkalian','7.3','skor',100,'U1P4'],
-  ['U1 P5 Exit ticket: pembagian dan urutan operasi','7.3','skor',100,'U1P5'],
-  ['U1 P6 Exit ticket: kuadrat dan akar','7.4','skor',100,'U1P6'],
-  ['U1 P7 Exit ticket: masalah cerita','7.5','skor',100,'U1P7'],
+  ['U1 P1 Nilai: urutan bilangan','7.1','skor',100,'U1P1'],
+  ['U1 P2 Nilai: penjumlahan','7.2','skor',100,'U1P2'],
+  ['U1 P3 Nilai: pengurangan','7.2','skor',100,'U1P3'],
+  ['U1 P4 Nilai: perkalian','7.3','skor',100,'U1P4'],
+  ['U1 P5 Nilai: pembagian dan urutan operasi','7.3','skor',100,'U1P5'],
+  ['U1 P6 Nilai: kuadrat dan akar','7.4','skor',100,'U1P6'],
+  ['U1 P7 Nilai: masalah cerita','7.5','skor',100,'U1P7'],
   ['U1 P8 Tes sumatif','7.1–7.5','skor',100,'U1P8'],
   ['U1 P8 Laporan suhu (rubrik 4 kriteria)','7.5','skor',16]
  ]};
@@ -187,12 +187,12 @@ function gambarIsiKet(){const k=K(),c=k.kolom[kolomAktif];const terisi=k.murid.f
 $('#pilKolom').onchange=()=>{kolomAktif=+$('#pilKolom').value;gambarIsi()};
 const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
 $('#btnImpor').onclick=()=>{
- const k=K(),c=k.kolom[kolomAktif],u=$('#umpanImpor');const kode=$('#teksKode').value.toUpperCase().match(/U\d+P\d+-\d+-\d+-[0-9A-Z]{2}/g)||[];
+ const k=K(),c=k.kolom[kolomAktif],u=$('#umpanImpor');const kode=$('#teksKode').value.toUpperCase().match(/U\d+P\d+[A-Z]?-\d+-\d+-[0-9A-Z]{2}/g)||[];
  if(!kode.length){u.className='umpan salah';u.textContent='Tidak ada kode yang dikenali.';return}
  const ok=[],gagal=[];
  kode.forEach(x=>{const [kd,ab,sk,cs]=x.split('-');const absen=+ab,skor=+sk;
   if(cekSum(`${kd}-${ab}-${sk}`)!==cs){gagal.push(x+' (kode tidak valid)');return}
-  if(c.kode&&c.kode!==kd){gagal.push(x+' (bukan untuk '+c.kode+')');return}
+  if(c.kode&&c.kode!==kd.replace(/[A-Z]$/,'')){gagal.push(x+' (bukan untuk '+c.kode+')');return}
   if(absen<1||absen>k.murid.length){gagal.push(x+' (absen '+absen+' tidak ada di daftar)');return}
   setNilai(absen-1,c,Math.min(c.maks,Math.round(skor*c.maks/100)));ok.push(absen)});
  gambarIsi();u.className='umpan '+(gagal.length?'salah':'benar');u.innerHTML=ok.length+' nilai masuk (absen '+ok.join(', ')+').'+(gagal.length?'<br>Ditolak: '+gagal.join('; '):'');$('#teksKode').value='';
