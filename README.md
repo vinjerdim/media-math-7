@@ -14,9 +14,18 @@ Isinya mengikuti rencana pertemuan di dokumen "Matematika Kelas 7" (Step 5).
 
 | Unit | Media |
 |---|---|
-| 1 · Bilangan Bulat | Kuis Review Harian, Garis Bilangan Suhu, Keping Pasangan Nol, Mesin Pola Perkalian, Target 0, Ubin Persegi, Kas Kelas Bergerak |
+| 1 · Bilangan Bulat | Exit Ticket Unit 1 (P1–P8, nilai otomatis), Kuis Review Harian, Garis Bilangan Suhu, Keping Pasangan Nol, Mesin Pola Perkalian, Target 0, Ubin Persegi, Kas Kelas Bergerak |
 
 Kuis Review Harian adalah templat untuk semua unit: guru mengetik soal, menampilkannya di proyektor, mencatat jumlah jawaban benar, dan bisa membagikan tautan agar siswa mengerjakan sendiri di HP. Data kuis tersimpan di browser (localStorage) perangkat guru.
+
+## Penilaian otomatis
+
+`unit-1/exit-ticket.html` dikerjakan murid di HP pada akhir setiap pertemuan (P1–P7) dan sebagai tes sumatif 10 soal (P8):
+
+- Angka soal dibuat acak per murid (berdasarkan kelas dan nomor absen), jadi tiap murid mendapat soal berbeda tetapi tetap sama bila dibuka ulang.
+- Setelah dikumpulkan, nilai 0–100 langsung keluar bersama pembahasan dan **kode hasil** (mis. `U1P3-07-80-K4`). Kode memuat pertemuan, nomor absen, nilai, dan kode cek agar tidak mudah dipalsukan.
+- Hasil terkunci di perangkat murid; murid bisa mencoba lagi sebagai latihan tanpa nilai.
+- Guru menempel kode-kode itu di Buku Nilai Kelas dan nilai langsung masuk ke kolom yang sesuai.
 
 ## Buku Nilai Kelas
 
