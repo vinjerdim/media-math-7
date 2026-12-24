@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesin Pola Perkalian</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.dua{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:1rem}
+@media(max-width:700px){.dua{grid-template-columns:1fr}}
+table.pola{border-collapse:collapse;font-size:1.5rem;font-weight:700;margin:0 auto}
+table.pola td{padding:.25rem .5rem;text-align:center}
+.tutup{min-width:4.2rem;min-height:48px;padding:.2rem .6rem;font-size:1.5rem;background:#eef3fb;border:2px dashed var(--acc);border-radius:10px}
+.buka{min-width:4.2rem;display:inline-block;color:var(--ink)}
+.buka.n{color:var(--bad)}
+.selisih{font-size:.95rem;color:#7a4fd6;font-weight:700}
+#grafik{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.ringkas{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;font-size:1.3rem;font-weight:700;text-align:center}
+.ringkas div{padding:.6rem;border-radius:10px;background:#f1f4fa}
+.soal{font-size:2rem;font-weight:800;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Mesin Pola Perkalian</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode"><button data-m="pola" class="aktif">Temukan pola</button><button data-m="latihan">Latihan 10 soal</button></div>
+<section id="m-pola">
+<div class="panel baris">
+<label>Bilangan tetap <select id="tetap"></select></label>
+<button class="primer" id="btnBukaSatu">Buka baris berikutnya</button>
+<button id="btnBukaSemua">Buka semua</button>
+<button id="btnTutup">Tutup semua</button>
+</div>
+<div class="dua">
+<div class="panel"><table class="pola" id="tabel"></table><p class="kecil" style="text-align:center">Ketuk kotak "?" untuk membuka. Sebelum membuka, tebak dulu dari pola baris di atasnya.</p></div>
+<div class="panel"><svg id="grafik" viewBox="0 0 420 420"></svg><p class="kecil" style="text-align:center">Titik (pengali, hasil kali). Perhatikan: titik-titik membentuk garis lurus.</p></div>
+</div>
+<div class="panel tersembunyi" id="ringkasan">
+<b>Aturan tanda yang kita temukan</b>
+<div class="ringkas" style="margin-top:.5rem"><div>(+) × (+) = (+)</div><div>(+) × (−) = (−)</div><div>(−) × (+) = (−)</div><div>(−) × (−) = (+)</div></div>
+<p class="kecil">Coba ganti bilangan tetap menjadi negatif untuk melihat baris (−) × (−).</p>
+</div>
+</section>
+<section id="m-latihan" class="panel tersembunyi">
+<div class="kecil" id="lPos"></div>
+<div class="soal" id="lSoal"></div>
+<div class="baris" style="justify-content:center;margin-top:.6rem"><input type="text" id="lJawab" inputmode="numeric" placeholder="hasil"><button class="primer" id="lCek">Periksa</button></div>
+<div class="umpan" id="lUmpan" style="text-align:center"></div>
+<div class="baris" style="justify-content:center"><button id="lLanjut" class="primer tersembunyi">Soal berikutnya →</button><button id="lUlang" class="tersembunyi">Ulangi</button></div>
+</section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+const PENGALI=[3,2,1,0,-1,-2,-3];
+let terbuka=new Set();
+for(let v=5;v>=-5;v--){const o=document.createElement('option');o.value=v;o.textContent=fmt(v);if(v===3)o.selected=true;$('#tetap').appendChild(o)}
+const T=()=>+$('#tetap').value;
+function gambar(){
+ const t=T(),tb=$('#tabel');tb.innerHTML='';
+ PENGALI.forEach((p,i)=>{
+  const tr=document.createElement('tr');const h=t*p;
+  tr.innerHTML=`<td>${fmtK(t)}</td><td>×</td><td>${fmtK(p)}</td><td>=</td><td></td><td class="selisih"></td>`;
+  const sel=tr.children[4];
+  if(terbuka.has(i)){const s=document.createElement('span');s.className='buka'+(h<0?' n':'');s.textContent=fmt(h);sel.appendChild(s)}
+  else{const b=document.createElement('button');b.className='tutup';b.textContent='?';b.onclick=()=>{terbuka.add(i);gambar()};sel.appendChild(b)}
+  if(i>0&&terbuka.has(i)&&terbuka.has(i-1)){const d=h-t*PENGALI[i-1];tr.children[5].textContent='↓ '+(d>=0?'+':'−')+Math.abs(d)}
+  tb.appendChild(tr);
+ });
+ grafik();
+ const t0=T();$('#ringkasan').classList.toggle('tersembunyi',terbuka.size<PENGALI.length||t0===0);
+}
+function grafik(){
+ const t=T(),svg=$('#grafik');const S=15,X=p=>210+p*55,Y=v=>210-v*(180/S);let h='';
+ for(let v=-15;v<=15;v+=5){h+=`<line x1="30" x2="390" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee"/><text x="26" y="${Y(v)+5}" font-size="13" text-anchor="end" fill="#555">${fmt(v)}</text>`}
+ h+=`<line x1="30" x2="390" y1="210" y2="210" stroke="#1f2633" stroke-width="2"/><line x1="210" x2="210" y1="20" y2="400" stroke="#1f2633" stroke-width="2"/>`;
+ PENGALI.forEach(p=>{h+=`<line x1="${X(p)}" x2="${X(p)}" y1="205" y2="215" stroke="#1f2633"/><text x="${X(p)}" y="232" font-size="14" text-anchor="middle">${fmt(p)}</text>`});
+ h+=`<text x="395" y="200" font-size="13" text-anchor="end" fill="#555">pengali</text><text x="216" y="30" font-size="13" fill="#555">hasil kali</text>`;
+ PENGALI.forEach((p,i)=>{if(terbuka.has(i)){const v=t*p;h+=`<circle cx="${X(p)}" cy="${Y(v)}" r="9" fill="${v<0?'#d94848':v>0?'#2a9d5c':'#1f2633'}"/><text x="${X(p)+12}" y="${Y(v)-10}" font-size="14" font-weight="700">${fmt(v)}</text>`}});
+ svg.innerHTML=h;
+}
+$('#tetap').onchange=()=>{terbuka.clear();gambar()};
+$('#btnBukaSatu').onclick=()=>{const i=PENGALI.findIndex((p,i)=>!terbuka.has(i));if(i>=0){terbuka.add(i);gambar()}};
+$('#btnBukaSemua').onclick=()=>{PENGALI.forEach((p,i)=>terbuka.add(i));gambar()};
+$('#btnTutup').onclick=()=>{terbuka.clear();gambar()};
+// latihan
+let l={no:0,skor:0,a:0,b:0,sudah:false};
+function soalL(){l.no++;l.sudah=false;l.a=acakNZ(-9,9);l.b=acakNZ(-9,9);if(l.no%3===0&&l.a>0)l.a=-l.a;if(l.no%4===0&&l.b>0)l.b=-l.b;
+ $('#lPos').textContent='Soal '+l.no+' dari 10 · Skor '+l.skor;$('#lSoal').textContent=fmtK(l.a)+' × '+fmtK(l.b)+' = …';$('#lJawab').value='';$('#lUmpan').textContent='';$('#lLanjut').classList.add('tersembunyi');$('#lUlang').classList.add('tersembunyi');$('#lJawab').focus()}
+$('#lCek').onclick=()=>{if(l.sudah)return;const v=parseNum($('#lJawab').value);if(isNaN(v))return;l.sudah=true;const h=l.a*l.b,u=$('#lUmpan');
+ if(v===h){l.skor++;u.className='umpan benar';u.textContent='Benar!'}
+ else if(v===-h){u.className='umpan salah';u.textContent='Angkanya benar, tandanya belum. '+fmtK(l.a)+' × '+fmtK(l.b)+' = '+fmt(h)+'. Ingat pola di tabel.'}
+ else{u.className='umpan salah';u.textContent='Belum tepat. Jawabannya '+fmt(h)+'.'}
+ if(l.no<10)$('#lLanjut').classList.remove('tersembunyi');else{u.textContent+=' Selesai! Skor '+l.skor+' dari 10.';$('#lUlang').classList.remove('tersembunyi')}};
+$('#lJawab').onkeydown=e=>{if(e.key==='Enter')$('#lCek').click()};
+$('#lLanjut').onclick=soalL;$('#lUlang').onclick=()=>{l={no:0,skor:0};soalL()};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));
+ $('#m-pola').classList.toggle('tersembunyi',b.dataset.m!=='pola');$('#m-latihan').classList.toggle('tersembunyi',b.dataset.m!=='latihan');if(b.dataset.m==='latihan'&&!l.no)soalL()});
+gambar();
+</script>
+</body>
+</html>

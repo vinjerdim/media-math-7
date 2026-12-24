@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kuis Review Harian</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+textarea{width:100%;min-height:16rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+.soal-besar{font-size:1.8rem;font-weight:700;margin:.5rem 0 1rem}
+.opsi{display:grid;gap:.6rem}
+.opsi button{text-align:left;font-size:1.3rem;padding:.7rem 1rem}
+.opsi button.kunci{background:var(--ok);border-color:var(--ok);color:#fff}
+.opsi button.keliru{background:var(--bad);border-color:var(--bad);color:#fff}
+.jawab-isian{font-size:1.4rem;font-weight:700;color:var(--ok)}
+.hitung{display:flex;align-items:center;gap:.6rem;font-size:1.3rem}
+.hitung b{min-width:3ch;text-align:center;font-size:1.8rem}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:.5rem;text-align:left;vertical-align:middle}
+.bar{height:18px;background:var(--ok);border-radius:9px}
+.bar.rendah{background:var(--bad)}.bar.sedang{background:var(--pos)}
+.bantuan{background:#fffbea;border:1px dashed var(--pos);border-radius:10px;padding:.6rem .8rem;font-size:.9rem}
+.bantuan pre{margin:.3rem 0;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Kuis Review Harian</h1>
+<button id="btnProyektor" title="Perbesar huruf untuk proyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="tabs">
+<button data-tab="susun" class="aktif">1. Susun soal</button>
+<button data-tab="tampil">2. Tampilkan di kelas</button>
+<button data-tab="rekap">3. Rekap</button>
+<button data-tab="kerja">Kerjakan sendiri (siswa)</button>
+</div>
+
+<section id="tab-susun" class="panel">
+<div class="baris" style="margin-bottom:.6rem">
+<label>Nama kuis <input type="text" id="nama" placeholder="mis. U1 P2" style="width:12rem"></label>
+<select id="daftar"><option value="">Kuis tersimpan…</option></select>
+<button id="btnMuat">Muat</button>
+<button id="btnHapus">Hapus</button>
+</div>
+<textarea id="teks" spellcheck="false"></textarea>
+<div class="baris" style="margin-top:.6rem">
+<button class="primer" id="btnSimpan">Simpan dan pakai</button>
+<button id="btnContoh">Isi contoh</button>
+<button id="btnTautan">Salin tautan untuk siswa</button>
+</div>
+<div class="umpan" id="umpanSusun"></div>
+<div class="bantuan">
+<b>Cara menulis soal.</b> Pisahkan tiap soal dengan satu baris kosong. Baris pertama adalah soal.
+Pilihan ganda: tulis <code>A.</code>, <code>B.</code>, dan seterusnya; beri tanda <code>*</code> di depan pilihan yang benar.
+Isian singkat: tulis <code>= jawaban</code>; beberapa jawaban yang diterima dipisah titik koma.
+<pre>Bilangan mana yang paling kecil?
+A. −2
+*B. −7
+C. 0
+
+Hasil dari (−3) + 8 adalah …
+= 5</pre>
+</div>
+</section>
+
+<section id="tab-tampil" class="panel tersembunyi">
+<div class="baris kecil" style="justify-content:space-between">
+<span id="posisi"></span>
+<label>Banyak siswa hadir <input type="number" id="hadir" min="1" max="60" value="32"></label>
+</div>
+<div class="soal-besar" id="soalTeks"></div>
+<div class="opsi" id="soalOpsi"></div>
+<div id="soalIsian" class="jawab-isian tersembunyi"></div>
+<div class="baris" style="margin-top:1rem;justify-content:space-between">
+<div class="baris">
+<button id="btnPrev">← Sebelumnya</button>
+<button class="primer" id="btnKunci">Tampilkan jawaban</button>
+<button id="btnNext">Berikutnya →</button>
+</div>
+<div class="hitung">Benar:
+<button id="btnMin" aria-label="kurangi">−</button><b id="nBenar">0</b><button id="btnPlus" aria-label="tambah">+</button>
+<span class="kecil" id="persen"></span>
+</div>
+</div>
+<p class="kecil">Siswa menulis jawaban di kertas atau papan kecil, lalu angkat. Hitung yang benar dengan tombol + agar rekap terisi.</p>
+</section>
+
+<section id="tab-rekap" class="panel tersembunyi">
+<table><thead><tr><th>Soal</th><th>Benar</th><th style="width:40%">Persentase</th></tr></thead><tbody id="rekapIsi"></tbody></table>
+<p class="kecil">Soal dengan persentase di bawah 60% (merah) sebaiknya diulang di review harian berikutnya.</p>
+<button id="btnResetRekap">Kosongkan rekap kuis ini</button>
+</section>
+
+<section id="tab-kerja" class="panel tersembunyi">
+<div class="kecil" id="kPosisi"></div>
+<div class="soal-besar" id="kSoal"></div>
+<div class="opsi" id="kOpsi"></div>
+<div class="baris tersembunyi" id="kIsianWrap"><input type="text" id="kIsian" placeholder="Jawabanmu" inputmode="text"><button class="primer" id="kCek">Periksa</button></div>
+<div class="umpan" id="kUmpan"></div>
+<div class="baris"><button id="kLanjut" class="tersembunyi primer">Soal berikutnya →</button><button id="kUlang" class="tersembunyi">Ulangi dari awal</button></div>
+</section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+const KEY='mm7-kuis';
+const CONTOH=`Urutkan dari yang terkecil: 3, −5, 0, −1
+A. 3, 0, −1, −5
+*B. −5, −1, 0, 3
+C. −1, −5, 0, 3
+D. 0, −1, −5, 3
+
+Hasil dari (−4) + 9 adalah …
+= 5
+
+Suhu pagi −3 °C, siang naik 7 °C. Suhu siang adalah … °C
+= 4
+
+Lawan dari −12 adalah …
+= 12
+
+Pernyataan yang benar adalah …
+A. −8 > −2
+*B. −8 < −2
+C. −8 = −2`;
+let semua=JSON.parse(localStorage.getItem(KEY)||'{}');
+let aktif=null; // {nama, soal:[...]} 
+let idx=0, kunciTerbuka=false;
+const simpanLS=()=>localStorage.setItem(KEY,JSON.stringify(semua));
+const norm=s=>String(s).toLowerCase().replace(/\u2212/g,'-').replace(/\s+/g,'').replace(/°c?/g,'');
+
+function urai(teks){
+  const blok=teks.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean);
+  return blok.map((b,i)=>{
+    const baris=b.split('\n').map(x=>x.trim()).filter(Boolean);
+    const soal={teks:baris[0],opsi:[],kunci:-1,isian:null};
+    baris.slice(1).forEach(l=>{
+      let m=l.match(/^(\*?)\s*([A-Ea-e])[.)]\s*(.*)$/);
+      if(m){if(m[1])soal.kunci=soal.opsi.length;soal.opsi.push(m[3]);return}
+      m=l.match(/^=\s*(.*)$/);
+      if(m){soal.isian=m[1].split(';').map(x=>x.trim()).filter(Boolean);return}
+      soal.teks+='\n'+l;
+    });
+    if(soal.opsi.length&&soal.kunci<0)throw new Error('Soal '+(i+1)+': belum ada pilihan bertanda *');
+    if(!soal.opsi.length&&!soal.isian)throw new Error('Soal '+(i+1)+': tambahkan pilihan A., B., … atau baris = jawaban');
+    return soal;
+  });
+}
+function isiDaftar(){
+  const d=$('#daftar');d.innerHTML='<option value="">Kuis tersimpan…</option>';
+  Object.keys(semua).sort().forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;d.appendChild(o)});
+}
+function pakai(nama,teks,simpan=true){
+  const soal=urai(teks);
+  if(simpan){const lama=semua[nama];semua[nama]={teks,benar:(lama&&lama.teks===teks)?lama.benar:soal.map(()=>0)};simpanLS();isiDaftar()}
+  aktif={nama,soal};idx=0;kunciTerbuka=false;
+  return soal.length;
+}
+function rekapData(){return aktif&&semua[aktif.nama]?semua[aktif.nama].benar:[]}
+
+// --- tab
+function bukaTab(t){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('aktif',b.dataset.tab===t));
+  ['susun','tampil','rekap','kerja'].forEach(x=>$('#tab-'+x).classList.toggle('tersembunyi',x!==t));
+  if(t==='tampil')gambarSoal();if(t==='rekap')gambarRekap();if(t==='kerja')mulaiKerja();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab!=='susun'&&!aktif){$('#umpanSusun').className='umpan salah';$('#umpanSusun').textContent='Simpan soal dulu.';return}
+  bukaTab(b.dataset.tab)});
+
+// --- susun
+$('#btnContoh').onclick=()=>{$('#teks').value=CONTOH;if(!$('#nama').value)$('#nama').value='Contoh U1'};
+$('#btnSimpan').onclick=()=>{
+  const u=$('#umpanSusun');const nama=$('#nama').value.trim()||'Tanpa nama';
+  try{const n=pakai(nama,$('#teks').value);u.className='umpan benar';u.textContent=n+' soal tersimpan sebagai "'+nama+'". Buka tab 2 untuk menampilkan.'}
+  catch(e){u.className='umpan salah';u.textContent=e.message}
+};
+$('#btnMuat').onclick=()=>{const n=$('#daftar').value;if(!n)return;$('#nama').value=n;$('#teks').value=semua[n].teks;pakai(n,semua[n].teks,false);$('#umpanSusun').className='umpan benar';$('#umpanSusun').textContent='Kuis "'+n+'" dimuat.'};
+$('#btnHapus').onclick=()=>{const n=$('#daftar').value;if(!n)return;delete semua[n];simpanLS();isiDaftar();$('#umpanSusun').className='umpan';$('#umpanSusun').textContent='Kuis "'+n+'" dihapus.'};
+$('#btnTautan').onclick=async()=>{
+  const u=$('#umpanSusun');
+  try{urai($('#teks').value)}catch(e){u.className='umpan salah';u.textContent=e.message;return}
+  const data=btoa(unescape(encodeURIComponent(JSON.stringify({n:$('#nama').value,t:$('#teks').value}))));
+  const url=location.href.split('#')[0]+'#s='+data;
+  try{await navigator.clipboard.writeText(url);u.className='umpan benar';u.textContent='Tautan disalin. Bagikan ke siswa; mereka langsung masuk ke mode kerjakan sendiri.'}
+  catch(e){u.className='umpan';u.textContent=url}
+};
+
+// --- tampil
+function gambarSoal(){
+  const s=aktif.soal[idx];
+  $('#posisi').textContent=aktif.nama+' · Soal '+(idx+1)+' dari '+aktif.soal.length;
+  $('#soalTeks').textContent=s.teks;
+  const o=$('#soalOpsi');o.innerHTML='';
+  s.opsi.forEach((t,i)=>{const b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'. '+t;if(kunciTerbuka&&i===s.kunci)b.classList.add('kunci');o.appendChild(b)});
+  const is=$('#soalIsian');is.classList.toggle('tersembunyi',!(s.isian&&kunciTerbuka));if(s.isian)is.textContent='Jawaban: '+s.isian.join(' atau ');
+  $('#btnKunci').textContent=kunciTerbuka?'Sembunyikan jawaban':'Tampilkan jawaban';
+  $('#btnPrev').disabled=idx===0;$('#btnNext').disabled=idx===aktif.soal.length-1;
+  gambarHitung();
+}
+function gambarHitung(){
+  const r=rekapData();const n=r[idx]||0;$('#nBenar').textContent=n;
+  const h=+$('#hadir').value||0;$('#persen').textContent=h?Math.round(100*n/h)+'%':'';
+}
+function ubahHitung(d){const r=rekapData();if(!r.length)return;const h=+$('#hadir').value||60;r[idx]=Math.max(0,Math.min(h,(r[idx]||0)+d));simpanLS();gambarHitung()}
+$('#btnPrev').onclick=()=>{idx--;kunciTerbuka=false;gambarSoal()};
+$('#btnNext').onclick=()=>{idx++;kunciTerbuka=false;gambarSoal()};
+$('#btnKunci').onclick=()=>{kunciTerbuka=!kunciTerbuka;gambarSoal()};
+$('#btnPlus').onclick=()=>ubahHitung(1);$('#btnMin').onclick=()=>ubahHitung(-1);
+$('#hadir').oninput=()=>{localStorage.setItem('mm7-hadir',$('#hadir').value);gambarHitung()};
+if(localStorage.getItem('mm7-hadir'))$('#hadir').value=localStorage.getItem('mm7-hadir');
+
+// --- rekap
+function gambarRekap(){
+  const r=rekapData(),h=+$('#hadir').value||1,tb=$('#rekapIsi');tb.innerHTML='';
+  aktif.soal.forEach((s,i)=>{
+    const p=Math.round(100*(r[i]||0)/h);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${i+1}. ${s.teks.replace(/</g,'&lt;').slice(0,70)}</td><td>${r[i]||0} / ${h}</td><td><div class="bar ${p<60?'rendah':p<80?'sedang':''}" style="width:${Math.max(p,2)}%"></div> ${p}%</td>`;
+    tb.appendChild(tr);
+  });
+}
+$('#btnResetRekap').onclick=()=>{if(!semua[aktif.nama])return;semua[aktif.nama].benar=aktif.soal.map(()=>0);simpanLS();gambarRekap()};
+
+// --- kerjakan sendiri
+let kIdx=0,kSkor=0,kSudah=false;
+function mulaiKerja(){kIdx=0;kSkor=0;gambarKerja()}
+function gambarKerja(){
+  kSudah=false;const s=aktif.soal[kIdx];
+  $('#kPosisi').textContent='Soal '+(kIdx+1)+' dari '+aktif.soal.length+' · Skor '+kSkor;
+  $('#kSoal').textContent=s.teks;$('#kUmpan').textContent='';$('#kUmpan').className='umpan';
+  $('#kLanjut').classList.add('tersembunyi');$('#kUlang').classList.add('tersembunyi');
+  const o=$('#kOpsi');o.innerHTML='';
+  s.opsi.forEach((t,i)=>{const b=document.createElement('button');b.textContent=String.fromCharCode(65+i)+'. '+t;b.onclick=()=>jawab(i===s.kunci,b);o.appendChild(b)});
+  $('#kIsianWrap').classList.toggle('tersembunyi',!s.isian);$('#kIsian').value='';
+}
+function jawab(ok,btn){
+  if(kSudah)return;kSudah=true;const s=aktif.soal[kIdx];
+  if(ok)kSkor++;
+  if(btn)btn.classList.add(ok?'kunci':'keliru');
+  if(!ok&&s.opsi.length)$('#kOpsi').children[s.kunci].classList.add('kunci');
+  $('#kUmpan').className='umpan '+(ok?'benar':'salah');
+  $('#kUmpan').textContent=ok?'Benar!':'Belum tepat. Jawaban: '+(s.isian?s.isian[0]:String.fromCharCode(65+s.kunci)+'. '+s.opsi[s.kunci]);
+  if(kIdx<aktif.soal.length-1)$('#kLanjut').classList.remove('tersembunyi');
+  else{$('#kUmpan').textContent+=' · Selesai! Skormu '+kSkor+' dari '+aktif.soal.length+'.';$('#kUlang').classList.remove('tersembunyi')}
+}
+$('#kCek').onclick=()=>{const s=aktif.soal[kIdx];const v=norm($('#kIsian').value);if(!v)return;jawab(s.isian.some(a=>norm(a)===v))};
+$('#kIsian').onkeydown=e=>{if(e.key==='Enter')$('#kCek').click()};
+$('#kLanjut').onclick=()=>{kIdx++;gambarKerja()};
+$('#kUlang').onclick=mulaiKerja;
+
+// --- awal
+isiDaftar();
+const m=location.hash.match(/#s=(.+)$/);
+if(m){
+  try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));pakai(d.n||'Kuis',d.t,false);
+    document.querySelectorAll('#tabs button').forEach(b=>{if(b.dataset.tab!=='kerja')b.classList.add('tersembunyi')});bukaTab('kerja')}
+  catch(e){$('#umpanSusun').textContent='Tautan kuis rusak.'}
+}else{
+  const n=Object.keys(semua)[0];
+  if(n){$('#nama').value=n;$('#teks').value=semua[n].teks;try{pakai(n,semua[n].teks,false)}catch(e){}}
+  else{$('#teks').value=CONTOH;$('#nama').value='Contoh U1'}
+}
+</script>
+</body>
+</html>

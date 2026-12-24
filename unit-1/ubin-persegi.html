@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ubin Persegi</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+#ubin{width:100%;height:auto;max-height:62vh;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.u{animation:taruh .25s both}
+@keyframes taruh{from{opacity:0;transform:translateY(-12px)}}
+input[type=range]{width:min(420px,100%);height:40px}
+.soal{font-size:2rem;font-weight:800;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Ubin Persegi</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode"><button data-m="ubin" class="aktif">Susun ubin</button><button data-m="sisi">Panjang sisi</button><button data-m="kuis">Kuis 10 soal</button></div>
+<section id="m-main">
+<div class="panel">
+<div class="baris" id="kUbin">
+<label>Banyak ubin <input type="number" id="n" min="1" max="200" value="50"></label>
+<button id="nMin">−1</button><button id="nPlus">+1</button>
+<input type="range" id="nRange" min="1" max="200" value="50" aria-label="banyak ubin">
+<button class="primer" id="btnSusun">Susun</button>
+</div>
+<div class="baris tersembunyi" id="kSisi">
+<label>Panjang sisi <b id="sTampil">5</b></label>
+<input type="range" id="s" min="1" max="14" value="5" aria-label="panjang sisi">
+</div>
+</div>
+<div class="panel"><svg id="ubin" viewBox="0 0 800 460"></svg>
+<div class="kalimat" id="kalimat"></div><div class="kecil" id="ket" style="text-align:center"></div></div>
+</section>
+<section id="m-kuis" class="panel tersembunyi">
+<div class="kecil" id="qPos"></div>
+<div class="soal" id="qSoal"></div>
+<div class="baris" style="justify-content:center;margin-top:.6rem" id="qIn"></div>
+<div class="umpan" id="qUmpan" style="text-align:center"></div>
+<div class="baris" style="justify-content:center"><button class="primer tersembunyi" id="qLanjut">Soal berikutnya →</button><button class="tersembunyi" id="qUlang">Ulangi</button></div>
+</section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+let mode='ubin';
+const svg=$('#ubin');
+function gambarUbin(N,animasi=true){
+ const n=Math.floor(Math.sqrt(N)),sisa=N-n*n,sempurna=sisa===0,m=sempurna?n:n+1;
+ const kolomSisa=sempurna?0:Math.ceil(sisa/m);
+ const totKol=m+(kolomSisa?kolomSisa+1:0),U=Math.min(38,Math.floor(Math.min(760/totKol,420/m)));
+ const ox=20,oy=20;let h='',k=0;
+ const tile=(x,y,isi,garis,delay,dash)=>`<rect class="${animasi?'u':''}" style="animation-delay:${delay}ms" x="${x}" y="${y}" width="${U-3}" height="${U-3}" rx="4" fill="${isi}" stroke="${garis}" stroke-width="2" ${dash?'stroke-dasharray="4 3"':''}/>`;
+ const sp=Math.min(25,1500/Math.max(N,1));
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+=tile(ox+c*U,oy+r*U,sempurna?'#8fd6a8':'#9dc0f5',sempurna?'#2a9d5c':'#2f6fdb',(k++)*sp);
+ if(!sempurna){
+  // bayangan persegi berikutnya
+  for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(r>=n||c>=n)h+=tile(ox+c*U,oy+r*U,'none','#aaa',0,true);
+  const sx=ox+(m+1)*U;for(let i=0;i<sisa;i++){const c=Math.floor(i/m),r=i%m;h+=tile(sx+c*U,oy+r*U,'#f5c76b','#b88400',(k++)*sp)}
+  h+=`<text x="${sx}" y="${oy+m*U+24}" font-size="18" fill="#8a6200">sisa ${sisa} ubin</text>`;
+ }
+ h+=`<text x="${ox}" y="${oy+m*U+24}" font-size="18" fill="#333">${sempurna?'persegi '+n+' × '+n:'persegi '+n+' × '+n+' (kurang '+((n+1)*(n+1)-N)+' ubin untuk '+(n+1)+' × '+(n+1)+')'}</text>`;
+ const tinggi=oy+m*U+40;svg.setAttribute('viewBox',`0 0 800 ${Math.max(tinggi,160)}`);svg.innerHTML=h;
+ if(sempurna){$('#kalimat').innerHTML=`<span class="benar">${n}² = ${N}</span> &nbsp; dan &nbsp; <span class="benar">√${N} = ${n}</span>`;$('#ket').textContent=N+' adalah bilangan kuadrat: ubinnya tepat membentuk persegi.'}
+ else{$('#kalimat').innerHTML=`${n}² = ${n*n} &lt; ${N} &lt; ${(n+1)*(n+1)} = ${n+1}²`;$('#ket').innerHTML=`${N} bukan bilangan kuadrat. <b>√${N} ada di antara ${n} dan ${n+1}</b>, lebih dekat ke ${N-n*n<=(n+1)*(n+1)-N?n:n+1}.`}
+}
+function gambarSisi(){const s=+$('#s').value;$('#sTampil').textContent=s;gambarUbin(s*s,false);$('#kalimat').innerHTML=`sisi ${s} → luas ${s} × ${s} = ${s}² = ${s*s}`;$('#ket').textContent='Kebalikannya: luas '+(s*s)+' → sisi √'+(s*s)+' = '+s}
+const setN=v=>{v=Math.max(1,Math.min(200,v|0));$('#n').value=v;$('#nRange').value=v};
+$('#nMin').onclick=()=>{setN(+$('#n').value-1);gambarUbin(+$('#n').value)};
+$('#nPlus').onclick=()=>{setN(+$('#n').value+1);gambarUbin(+$('#n').value)};
+$('#nRange').oninput=()=>{setN(+$('#nRange').value);gambarUbin(+$('#n').value,false)};
+$('#btnSusun').onclick=()=>{setN(+$('#n').value);gambarUbin(+$('#n').value)};
+$('#n').onkeydown=e=>{if(e.key==='Enter')$('#btnSusun').click()};
+$('#s').oninput=gambarSisi;
+// kuis
+let q={no:0,skor:0};
+function soalQ(){
+ q.no++;q.sudah=false;const jenis=['kuadrat','akar','taksir','negatif'][q.no%4];let teks,cek,jawab;
+ if(jenis==='kuadrat'){const a=acak(2,15);teks=a+'² = …';jawab=a*a;cek=v=>v[0]===a*a}
+ if(jenis==='negatif'){const a=acak(2,12);teks='('+fmt(-a)+')² = …';jawab=a*a;cek=v=>v[0]===a*a}
+ if(jenis==='akar'){const a=acak(2,15);teks='√'+(a*a)+' = …';jawab=a;cek=v=>v[0]===a}
+ let input='<input type="text" class="qi" inputmode="numeric" placeholder="jawaban">';
+ if(jenis==='taksir'){let N;do{N=acak(5,200)}while(Number.isInteger(Math.sqrt(N)));const n=Math.floor(Math.sqrt(N));teks='√'+N+' ada di antara … dan …';jawab=n+' dan '+(n+1);cek=v=>v[0]===n&&v[1]===n+1;
+  input='<input type="text" class="qi" inputmode="numeric" placeholder="kecil"> dan <input type="text" class="qi" inputmode="numeric" placeholder="besar">'}
+ q.cek=cek;q.jawab=jawab;$('#qPos').textContent='Soal '+q.no+' dari 10 · Skor '+q.skor;$('#qSoal').textContent=teks;
+ $('#qIn').innerHTML=input+' <button class="primer" id="qCek">Periksa</button>';$('#qUmpan').textContent='';$('#qLanjut').classList.add('tersembunyi');$('#qUlang').classList.add('tersembunyi');
+ document.querySelectorAll('.qi').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('#qCek').click()});
+ $('#qCek').onclick=()=>{if(q.sudah)return;const v=[...document.querySelectorAll('.qi')].map(i=>parseNum(i.value));if(v.some(isNaN))return;q.sudah=true;const ok=q.cek(v),u=$('#qUmpan');
+  if(ok){q.skor++;u.className='umpan benar';u.textContent='Benar!'}else{u.className='umpan salah';u.textContent='Belum tepat. Jawabannya '+q.jawab+'.'}
+  if(q.no<10)$('#qLanjut').classList.remove('tersembunyi');else{u.textContent+=' Selesai! Skor '+q.skor+' dari 10.';$('#qUlang').classList.remove('tersembunyi')}};
+}
+$('#qLanjut').onclick=soalQ;$('#qUlang').onclick=()=>{q={no:0,skor:0};soalQ()};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));
+ $('#m-main').classList.toggle('tersembunyi',mode==='kuis');$('#m-kuis').classList.toggle('tersembunyi',mode!=='kuis');
+ $('#kUbin').classList.toggle('tersembunyi',mode!=='ubin');$('#kSisi').classList.toggle('tersembunyi',mode!=='sisi');
+ if(mode==='ubin')gambarUbin(+$('#n').value,false);if(mode==='sisi')gambarSisi();if(mode==='kuis'&&!q.no)soalQ()});
+gambarUbin(50);
+</script>
+</body>
+</html>

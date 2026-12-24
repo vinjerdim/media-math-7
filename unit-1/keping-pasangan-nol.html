@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keping Pasangan Nol</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.papan{min-height:180px;background:#fdfcf8;border:2px dashed var(--line);border-radius:var(--r);padding:.8rem;display:flex;flex-wrap:wrap;gap:.5rem;align-content:flex-start}
+.kp{width:56px;height:56px;min-height:0;padding:0;border-radius:50%;font-size:1.6rem;font-weight:800;border:3px solid rgba(0,0,0,.25);transition:transform .25s,opacity .35s}
+.kp.pos{background:var(--pos);color:#5a4300}
+.kp.neg{background:var(--neg);color:#fff}
+.kp.pilih{outline:4px solid var(--acc);outline-offset:2px}
+.kp.pasang{outline:4px solid #7a4fd6;outline-offset:3px;transform:scale(1.1)}
+.kp.hilang{opacity:0;transform:scale(.2)}
+.kp.baru{animation:muncul .4s}
+@keyframes muncul{from{transform:scale(.2);opacity:0}}
+.diambil{min-height:70px;background:#f1f4fa;border-radius:var(--r);padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.diambil .kp{width:40px;height:40px;font-size:1.1rem}
+.info{display:flex;gap:1.2rem;flex-wrap:wrap;font-weight:700;font-size:1.15rem;margin:.6rem 0}
+.soal{font-size:2rem;font-weight:800;text-align:center;margin:.3rem 0}
+#nl{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 1</a>
+<h1>Keping Pasangan Nol</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode">
+<button data-m="bebas" class="aktif">Bebas</button>
+<button data-m="tambah">Penjumlahan</button>
+<button data-m="kurang">Pengurangan</button>
+<button data-m="latihan">Latihan</button>
+</div>
+<div class="panel">
+<div class="soal" id="soal"></div>
+<div class="kecil" id="petunjuk" style="text-align:center;margin-bottom:.5rem"></div>
+<div class="baris" id="kontrol" style="margin-bottom:.6rem"></div>
+<div class="papan" id="papan"></div>
+<div class="info"><span>Kuning (+1): <span id="nPos">0</span></span><span>Merah (−1): <span id="nNeg">0</span></span><span>Nilai papan: <span id="nilai">0</span></span></div>
+<div id="wadahAmbil" class="tersembunyi"><div class="kecil">Keping yang diambil:</div><div class="diambil" id="ambil"></div></div>
+<div class="baris tersembunyi" id="jawabWrap" style="margin-top:.6rem"><label>Hasilnya <input type="text" id="jawab" inputmode="numeric" placeholder="mis. −3"></label><button class="primer" id="btnCek">Periksa</button></div>
+<div class="umpan" id="umpan"></div>
+<div class="kalimat" id="kalimat"></div>
+</div>
+<div class="panel"><div class="kecil" style="margin-bottom:.3rem">Loncatan yang sama di garis bilangan</div><svg id="nl" viewBox="0 0 1000 170"></svg></div>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+let mode='bebas',keping=[],nid=0,pilih=null,soal=null,ambil=[],lat={no:0,skor:0},sibuk=false;
+const papan=$('#papan');
+const nilaiPapan=()=>keping.reduce((s,k)=>s+k.s,0);
+function tambahKeping(s,n=1,tanda){for(let i=0;i<Math.abs(n);i++)keping.push({id:++nid,s,baru:true,tanda})}
+function gambarPapan(){
+ papan.innerHTML='';
+ keping.forEach(k=>{const b=document.createElement('button');b.className='kp '+(k.s>0?'pos':'neg')+(pilih===k.id?' pilih':'')+(k.baru?' baru':'');b.textContent=k.s>0?'+':'−';b.dataset.id=k.id;b.setAttribute('aria-label',k.s>0?'keping positif':'keping negatif');b.onclick=()=>ketuk(k.id);papan.appendChild(b);k.baru=false});
+ if(!keping.length)papan.innerHTML='<span class="kecil">Papan kosong (nilai 0)</span>';
+ $('#nPos').textContent=keping.filter(k=>k.s>0).length;$('#nNeg').textContent=keping.filter(k=>k.s<0).length;$('#nilai').textContent=fmt(nilaiPapan());
+ const a=$('#ambil');a.innerHTML='';ambil.forEach(k=>{const d=document.createElement('span');d.className='kp '+(k.s>0?'pos':'neg');d.style.display='inline-flex';d.style.alignItems='center';d.style.justifyContent='center';d.textContent=k.s>0?'+':'−';a.appendChild(d)});
+ garis();
+}
+function buangPasangan(id1,id2,selesai){
+ sibuk=true;[id1,id2].forEach(id=>{const e=papan.querySelector(`[data-id="${id}"]`);if(e)e.classList.add('pasang')});
+ setTimeout(()=>{[id1,id2].forEach(id=>{const e=papan.querySelector(`[data-id="${id}"]`);if(e)e.classList.add('hilang')})},350);
+ setTimeout(()=>{keping=keping.filter(k=>k.id!==id1&&k.id!==id2);pilih=null;sibuk=false;gambarPapan();selesai&&selesai()},750);
+}
+function cariPasangan(){const p=keping.find(k=>k.s>0),n=keping.find(k=>k.s<0);return p&&n?[p.id,n.id]:null}
+function buangSemua(){const ps=cariPasangan();if(!ps){gambarPapan();return}buangPasangan(ps[0],ps[1],buangSemua)}
+function ketuk(id){
+ if(sibuk)return;const k=keping.find(x=>x.id===id);if(!k)return;
+ if(mode==='kurang'&&soal&&ambil.length<Math.abs(soal.b)){
+  const perlu=Math.sign(soal.b);
+  if(k.s!==perlu){$('#umpan').className='umpan salah';$('#umpan').textContent='Yang harus diambil adalah keping '+(perlu>0?'kuning (+1)':'merah (−1)')+'.';return}
+  keping=keping.filter(x=>x.id!==id);ambil.push(k);cekAmbil();gambarPapan();return}
+ if(pilih==null){pilih=id;gambarPapan();return}
+ const a=keping.find(x=>x.id===pilih);
+ if(a&&a.s!==k.s){buangPasangan(a.id,k.id,()=>{$('#umpan').className='umpan benar';$('#umpan').textContent='Satu pasangan nol dibuang: (+1) + (−1) = 0, nilai papan tidak berubah.'})}
+ else{pilih=id;gambarPapan()}
+}
+function cekAmbil(){
+ const u=$('#umpan'),perlu=Math.sign(soal.b),sisa=Math.abs(soal.b)-ambil.length;
+ const ada=keping.some(k=>k.s===perlu);
+ $('#btnTambahNol')&&($('#btnTambahNol').classList.toggle('tersembunyi',!(sisa>0&&!ada)));
+ if(sisa>0){u.className='umpan';u.textContent=ada?'Ambil '+sisa+' keping '+(perlu>0?'kuning':'merah')+' lagi.':'Tidak ada keping '+(perlu>0?'kuning':'merah')+' untuk diambil. Tekan "Tambah pasangan nol": nilai papan tetap sama.'}
+ else{u.className='umpan benar';u.textContent='Sudah diambil. Sekarang buang pasangan nol yang tersisa, lalu tulis hasilnya.';$('#jawabWrap').classList.remove('tersembunyi')}
+}
+// --- garis bilangan
+function garis(){
+ const svg=$('#nl');const MIN=-16,MAX=16,X=v=>40+(v-MIN)*(920/(MAX-MIN)),Y=110;let h='';
+ h+='<defs><marker id="p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+ h+=`<line x1="30" y1="${Y}" x2="970" y2="${Y}" stroke="#1f2633" stroke-width="2"/>`;
+ for(let v=MIN;v<=MAX;v++){h+=`<line x1="${X(v)}" y1="${Y-(v%5?5:10)}" x2="${X(v)}" y2="${Y+(v%5?5:10)}" stroke="#1f2633"/>`;if(v%2===0)h+=`<text x="${X(v)}" y="${Y+32}" text-anchor="middle" font-size="16" font-weight="${v===0?800:400}" fill="${v<0?'#b02a2a':'#1f2633'}">${fmt(v)}</text>`}
+ const busur=(a,b,warna,label,ting)=>{if(a===b)return '';const x1=X(a),x2=X(b),m=(x1+x2)/2;return `<path d="M${x1} ${Y} Q ${m} ${Y-ting} ${x2} ${Y}" fill="none" stroke="${warna}" stroke-width="4" marker-end="url(#p)"/><text x="${m}" y="${Y-ting/2-8}" text-anchor="middle" font-size="17" font-weight="700" fill="${warna}">${label}</text>`};
+ if(soal&&(mode==='tambah'||mode==='kurang')){
+  const a=soal.a,b=mode==='tambah'?soal.b:-soal.b;
+  h+=busur(0,a,'#2f6fdb',fmt(a),70);
+  if(soal.langkah2)h+=busur(a,a+b,'#e07b00',(mode==='tambah'?'+ ':'− ')+fmtK(soal.b),110);
+  h+=`<circle cx="${X(soal.langkah2?a+b:a)}" cy="${Y}" r="8" fill="#1f2633"/>`;
+ }else{const v=nilaiPapan();if(v>=MIN&&v<=MAX){h+=busur(0,v,'#2f6fdb',fmt(v),70);h+=`<circle cx="${X(v)}" cy="${Y}" r="8" fill="#1f2633"/>`}}
+ svg.innerHTML=h;
+}
+// --- mode
+function tombol(teks,fn,kelas,id){const b=document.createElement('button');b.textContent=teks;b.onclick=fn;if(kelas)b.className=kelas;if(id)b.id=id;$('#kontrol').appendChild(b);return b}
+function reset(){keping=[];ambil=[];pilih=null;soal=null;$('#kontrol').innerHTML='';$('#umpan').textContent='';$('#kalimat').textContent='';$('#soal').textContent='';$('#petunjuk').textContent='';$('#jawab').value='';$('#jawabWrap').classList.add('tersembunyi');$('#wadahAmbil').classList.add('tersembunyi')}
+function soalAcak(jenis){let a,b;do{a=acakNZ(-8,8);b=acakNZ(-8,8)}while(Math.sign(a)===Math.sign(b)&&Math.random()<.6);return{a,b,jenis,langkah2:false}}
+function mulai(m,s){
+ mode=m;reset();document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x.dataset.m===m));
+ if(m==='bebas'){
+  $('#soal').textContent='Papan bebas';$('#petunjuk').textContent='Tambah keping, lalu ketuk satu kuning dan satu merah untuk membuang pasangan nol.';
+  tombol('+1 kuning',()=>{tambahKeping(1);gambarPapan()});tombol('−1 merah',()=>{tambahKeping(-1);gambarPapan()});
+  tombol('Buang pasangan nol',()=>{const p=cariPasangan();if(p&&!sibuk)buangPasangan(p[0],p[1])},'primer');tombol('Buang semua pasangan',()=>{if(!sibuk)buangSemua()});tombol('Kosongkan',()=>{keping=[];gambarPapan()});
+ }
+ if(m==='tambah'){
+  soal=s||soalAcak('tambah');const {a,b}=soal;
+  $('#soal').textContent=fmtK(a)+' + '+fmtK(b)+' = …';$('#petunjuk').textContent='Langkah 1: papan berisi '+fmt(a)+'. Langkah 2: tambahkan '+fmt(b)+'. Langkah 3: buang pasangan nol.';
+  tambahKeping(Math.sign(a),a);
+  tombol('Tambahkan '+fmt(b),function(){if(soal.langkah2)return;tambahKeping(Math.sign(b),b);soal.langkah2=true;this.disabled=true;$('#jawabWrap').classList.remove('tersembunyi');gambarPapan()},'primer');
+  tombol('Buang pasangan nol',()=>{const p=cariPasangan();if(p&&!sibuk)buangPasangan(p[0],p[1])});
+  tombol('Soal baru',()=>mulai('tambah'));
+ }
+ if(m==='kurang'){
+  soal=s||soalAcak('kurang');const {a,b}=soal;soal.langkah2=true;
+  $('#soal').textContent=fmtK(a)+' − '+fmtK(b)+' = …';$('#petunjuk').textContent='Mulai dengan '+fmt(a)+'. Mengurangi '+fmt(b)+' artinya mengambil '+Math.abs(b)+' keping '+(b>0?'kuning':'merah')+'. Ketuk keping untuk mengambilnya.';
+  tambahKeping(Math.sign(a),a);$('#wadahAmbil').classList.remove('tersembunyi');
+  tombol('Tambah pasangan nol',()=>{tambahKeping(1);tambahKeping(-1);cekAmbil();gambarPapan()},'primer tersembunyi','btnTambahNol');
+  tombol('Buang pasangan nol',()=>{const p=cariPasangan();if(p&&!sibuk)buangPasangan(p[0],p[1])});
+  tombol('Soal baru',()=>mulai('kurang'));
+  cekAmbil();
+ }
+ if(m==='latihan'){lat={no:0,skor:0};soalLatihan()}
+ gambarPapan();
+}
+function soalLatihan(){
+ reset();const s=soalAcak(Math.random()<.5?'tambah':'kurang');soal=null;lat.soal=s;lat.no++;
+ $('#soal').textContent=fmtK(s.a)+(s.jenis==='tambah'?' + ':' − ')+fmtK(s.b)+' = …';$('#petunjuk').textContent='Soal '+lat.no+' dari 10 · Skor '+lat.skor;
+ $('#jawabWrap').classList.remove('tersembunyi');tombol('Lihat dengan keping',()=>mulai(s.jenis,{...s,langkah2:false}));gambarPapan();
+}
+$('#btnCek').onclick=()=>{
+ const v=parseNum($('#jawab').value),u=$('#umpan');if(isNaN(v))return;
+ const s=mode==='latihan'?lat.soal:soal;const hasil=s.jenis==='tambah'?s.a+s.b:s.a-s.b;
+ if(v===hasil){u.className='umpan benar';u.textContent='Benar!';
+  $('#kalimat').textContent=s.jenis==='tambah'?`${fmtK(s.a)} + ${fmtK(s.b)} = ${fmt(hasil)}`:`${fmtK(s.a)} − ${fmtK(s.b)} = ${fmtK(s.a)} + ${fmtK(-s.b)} = ${fmt(hasil)}`;
+  if(mode==='latihan'){lat.skor++;lanjutLatihan()}}
+ else{u.className='umpan salah';u.textContent=mode==='latihan'?'Belum tepat. Jawabannya '+fmt(hasil)+'. Coba lihat dengan keping.':'Belum tepat. Hitung pasangan nolnya: berapa keping yang tersisa dan apa warnanya?';if(mode==='latihan')lanjutLatihan()}
+};
+function lanjutLatihan(){$('#jawabWrap').classList.add('tersembunyi');if(lat.no<10)tombol('Soal berikutnya →',soalLatihan,'primer');else{$('#umpan').textContent+=' · Selesai! Skor '+lat.skor+' dari 10.';tombol('Ulangi latihan',()=>mulai('latihan'),'primer')}}
+$('#jawab').onkeydown=e=>{if(e.key==='Enter')$('#btnCek').click()};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>mulai(b.dataset.m));
+mulai('bebas');tambahKeping(1,3);tambahKeping(-1,5);gambarPapan();
+</script>
+</body>
+</html>
