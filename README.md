@@ -18,10 +18,20 @@ Isinya mengikuti rencana pertemuan di dokumen "Matematika Kelas 7" (Step 5).
 
 Kuis Review Harian adalah templat untuk semua unit: guru mengetik soal, menampilkannya di proyektor, mencatat jumlah jawaban benar, dan bisa membagikan tautan agar siswa mengerjakan sendiri di HP. Data kuis tersimpan di browser (localStorage) perangkat guru.
 
+## Buku Nilai Kelas
+
+`buku-nilai-kelas.html` adalah media guru untuk mencatat nilai tiap murid di setiap pertemuan:
+
+- Daftar murid per kelas (tempel nama, satu per baris).
+- Kolom penilaian per pertemuan: kategori exit ticket (belum, sebagian, benar semua) atau skor angka (tes, rubrik). Kolom bawaan Unit 1 bisa dimuat dengan satu tombol.
+- Rekap capaian per TP per murid, dengan penanda murid yang perlu pendampingan (di bawah 60%).
+- Ekspor CSV untuk Excel dan file cadangan JSON untuk pindah perangkat.
+
 ## Struktur
 
 ```
 index.html            daftar unit
+buku-nilai-kelas.html pencatat nilai murid (semua unit)
 unit-1/index.html     daftar media Unit 1
 unit-1/*.html         satu file per media
 ```
