@@ -404,7 +404,7 @@ $('#geser').oninput=ujiTampil;
 let P=null,logS=[];
 function pasanganBaru(){let a,b;do{a=acakR(-9,9);b=acakR(-9,9)}while(a===b);P={a:F(a),b:F(b)};tampilSelidik(null)}
 const tanda=(a,b)=>fVal(a)<fVal(b)?'<':'>';
-function isiK(){const op=$('#opS').value;const ks=op==='tambah'||op==='kurang'?[-5,-4,-3,-2,-1,1,2,3,4,5]:[-5,-4,-3,-2,-1,1,2,3,4,5];const lama=$('#kS').value;$('#kS').innerHTML=ks.map(k=>`<option value="${k}">${fmt(k)}</option>`).join('');$('#kS').value=ks.includes(+lama)?lama:'-2'}
+function isiK(){const ks=[-5,-4,-3,-2,-1,1,2,3,4,5];const lama=$('#kS').value;$('#kS').innerHTML=ks.map(k=>`<option value="${k}">${fmt(k)}</option>`).join('');$('#kS').value=ks.includes(+lama)?lama:'-2'}
 function tampilSelidik(h){const a=h?h.a2:P.a,b=h?h.b2:P.b;$('#duaAngka').textContent=h?`${tF(a)} ${tanda(a,b)} ${tF(b)}`:`${tF(P.a)} ${tanda(P.a,P.b)} ${tF(P.b)}`;
  const vals=[fVal(P.a),fVal(P.b),fVal(a),fVal(b)];let min=Math.floor(Math.min(...vals,-5)),max=Math.ceil(Math.max(...vals,5));if(max-min>60){min=Math.floor(Math.min(fVal(a),fVal(b)))-2;max=Math.ceil(Math.max(fVal(a),fVal(b)))+2}
  pasang($('#svgSelidik'),{min,max,titik:h?[{v:fVal(P.a),penuh:true,warna:'#c5b3ea'},{v:fVal(P.b),penuh:true,warna:'#f6c58e'},{v:fVal(a),penuh:true,warna:'#8a5cd1',label:'A'},{v:fVal(b),penuh:true,warna:'#d9822b',label:'B'}]:[{v:fVal(P.a),penuh:true,warna:'#8a5cd1',label:'A'},{v:fVal(P.b),penuh:true,warna:'#d9822b',label:'B'}]})}
