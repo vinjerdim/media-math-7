@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 4 · Bentuk Aljabar</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem;text-decoration:none;color:var(--ink)}
+.grid a:hover{border-color:var(--acc)}
+.grid h2{margin:0 0 .3rem;font-size:1.15rem;color:var(--acc)}
+.grid p{margin:0}
+</style>
+</head>
+<body>
+<header><a href="../index.html">← Semua unit</a><h1>Unit 4 · Bentuk Aljabar</h1><button id="btnProyektor">Layar proyektor</button></header>
+<main>
+<p>Media bertanda <b style="color:var(--ok)">Mode Nilai</b> punya tab untuk murid mengerjakan soal secara individu di HP; nilai 0–100 dan kode hasil langsung keluar, lalu kodenya ditempel di Buku Nilai Kelas. Jawaban bentuk aljabar diperiksa otomatis, termasuk bentuk ekuivalen seperti 2(n + 3) dan 2n + 6.</p>
+<div class="grid">
+<a href="../unit-1/kuis-review-harian.html"><h2>Kuis Review Harian</h2><p>Templat kuis 4–5 soal untuk awal pelajaran (sama dengan Unit 1).</p><p class="kecil">Pertemuan 1–8</p></a>
+<a href="mesin-tebak-angka.html"><h2>Mesin Tebak Angka</h2><p>Mesin input–output dengan aturan rahasia; aturan tebakan diuji pada 5 input acak; latihan substitusi dengan langkah.</p><p class="kecil">Pertemuan 1 dan 2</p><p class="kecil benar">Mode Nilai: P1, P2</p></a>
+<a href="keping-aljabar.html"><h2>Keping Aljabar</h2><p>Keping x dan 1 untuk suku sejenis dan pasangan nol, model luas a(x + b), dan memfaktorkan dengan menyusun persegi panjang.</p><p class="kecil">Pertemuan 3, 4, dan 5</p><p class="kecil benar">Mode Nilai: P3, P4, P5</p></a>
+<a href="pemeriksa-kesetaraan.html"><h2>Pemeriksa Kesetaraan</h2><p>Dua bentuk aljabar diperiksa dengan tabel substitusi, grafik, dan penyederhanaan; 12 kartu pasangan untuk disortir.</p><p class="kecil">Pertemuan 6</p><p class="kecil benar">Mode Nilai: P6</p></a>
+<a href="pembongkar-trik.html"><h2>Pembongkar Trik</h2><p>Menyusun trik angka dan menerjemahkan setiap langkah ke bentuk aljabar, dengan contoh angka berjalan.</p><p class="kecil">Pertemuan 7</p><p class="kecil benar">Mode Nilai: P7</p></a>
+<a href="tes-unit-4.html"><h2>Tes Sumatif Unit 4</h2><p>10 soal (12 butir) dengan kisi-kisi 3:2:3:2 untuk TP 7.15–7.18, nilai otomatis.</p><p class="kecil">Pertemuan 8</p><p class="kecil benar">Mode Nilai: P8</p></a>
+<a href="../buku-nilai-kelas.html"><h2>Buku Nilai Kelas</h2><p>Tempel kode hasil murid agar nilai langsung masuk; pilih preset Unit 4.</p><p class="kecil">Pertemuan 1–8 (guru)</p></a>
+</div>
+<p class="kecil">Tugas kinerja Teka-teki angka dinilai dengan rubrik 4 kriteria di Buku Nilai (skor 16).</p>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+</script>
+</body>
+</html>
