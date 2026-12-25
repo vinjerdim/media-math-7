@@ -82,7 +82,7 @@ table.uk th,table.uk td{border-bottom:1px solid var(--line);padding:.35rem;text-
 <p class="kecil">Ketuk dua kota untuk memasang penggaris. Bentuk pulau disederhanakan; jarak adalah jarak garis lurus.</p>
 <div class="panel" id="panelSoal">
 <div id="soalPeta" style="font-weight:700">Ketuk kota pertama, lalu kota kedua.</div>
-<div class="baris tersembunyi" id="isianPeta" style="margin-top:.4rem"><input type="text" id="jawabPeta" inputmode="decimal" style="width:9rem"><span id="satuanPeta">km</span><button class="primer" id="btnCekPeta">Periksa</button></div>
+<div class="baris tersembunyi" id="isianPeta" style="margin-top:.4rem"><input type="text" id="jawabPeta" inputmode="decimal" style="width:9rem" aria-label="jawaban"><span id="satuanPeta">km</span><button class="primer" id="btnCekPeta">Periksa</button></div>
 <div class="umpan" id="umpanPeta" role="status"></div>
 <div id="langkahPeta"></div>
 </div>
@@ -99,7 +99,7 @@ table.uk th,table.uk td{border-bottom:1px solid var(--line);padding:.35rem;text-
 <div>
 <div class="a3-wrap"><svg id="a3" viewBox="-1 -1 44 31.7" aria-label="kertas A3 dengan denah"></svg></div>
 <p class="kecil">Bingkai = kertas A3 (42 cm × 29,7 cm). Kotak kecil abu-abu berukuran 1 cm × 1 cm.</p>
-<table class="uk" id="tabelUkuran"></table>
+<table class="uk" id="tabelUkuran"><tr><th>Ruangan</th><th>Ukuran sebenarnya</th><th>Ukuran di denah</th></tr></table>
 </div>
 </div>
 </section>

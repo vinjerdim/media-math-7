@@ -103,7 +103,7 @@ table.tr input.no{border-color:var(--bad);background:#fdeeee}
 <div class="panel">
 <div class="baris" style="justify-content:space-between"><div class="resep" id="targetResep"></div><button id="btnSenilaiBaru">Resep baru</button></div>
 <p class="kecil">Lengkapi tabel rasio agar semua campuran sama manis dengan resep di baris pertama. Isi kotak kosong, lalu tekan Periksa.</p>
-<div style="overflow-x:auto"><table class="tr" id="tabelRasio"></table></div>
+<div style="overflow-x:auto"><table class="tr" id="tabelRasio"><tr><th>Campuran</th><th>Sendok sirup</th><th>Gelas air</th></tr></table></div>
 <div class="baris" style="justify-content:center"><button class="primer" id="btnCekSenilai">Periksa</button></div>
 <div class="umpan" id="umpanSenilai" role="status" style="text-align:center"></div>
 </div>
@@ -335,7 +335,7 @@ Nilai.init({wadah:'#wadahNilai',unit:3,p:1,kodeMedia:'S',judul:()=>'P1 · Rasio'
   const rasioSoal=()=>{let p,q;do{p=r(1,7);q=r(1,9)}while(gcd(p,q)!==1||p===q);return[p,q]};
   for(let k=0;k<2;k++){const [p,q]=rasioSoal(),g=r(2,9);d.push({tipe:'dua',teks:`Sederhanakan rasio ${p*g} : ${q*g}`,jawab:[p,q],sambung:':',label:['bilangan pertama','bilangan kedua']})}
   for(let k=0;k<2;k++){const [p,q]=rasioSoal(),g=r(2,8);const kiri=R()<.5;d.push({teks:kiri?`${p} : ${q} = ${p*g} : …`:`${p} : ${q} = … : ${q*g}`,jawab:kiri?q*g:p*g})}
-  const banding=(paksa)=>{let s1,a1,s2,a2;do{if(paksa==='selisih'){s1=r(2,6);a1=s1+r(1,4);const t=r(1,4);s2=s1+t;a2=a1+t}else if(paksa==='sama'){const p=r(1,4),q=r(p+1,7),k=r(2,3);s1=p;a1=q;s2=p*k;a2=q*k}else{s1=r(1,6);a1=r(2,9);s2=r(1,6);a2=r(2,9)}}while(s1*a2===s2*a1&&paksa!=='sama'||(s1===s2&&a1===a2));if(R()<.5)[s1,a1,s2,a2]=[s2,a2,s1,a1];return{s1,a1,s2,a2,h:siapa(s1,a1,s2,a2)}};
+  const banding=(paksa)=>{let s1,a1,s2,a2;const bolehSama=paksa==='sama';for(let n=0;n<100;n++){if(paksa==='selisih'){s1=r(2,6);a1=s1+r(1,4);const t=r(1,4);s2=s1+t;a2=a1+t}else if(paksa==='sama'){const p=r(1,4),q=r(p+1,7),k=r(2,3);s1=p;a1=q;s2=p*k;a2=q*k}else{s1=r(1,6);a1=r(2,9);s2=r(1,6);a2=r(2,9)}if(!((s1*a2===s2*a1&&!bolehSama)||(s1===s2&&a1===a2)))break}if(R()<.5)[s1,a1,s2,a2]=[s2,a2,s1,a1];return{s1,a1,s2,a2,h:siapa(s1,a1,s2,a2)}};
   for(const jenis of kocok(['selisih',pilih(['sama','acak'])])){const b=banding(jenis);const o=['Resep A lebih manis','Resep B lebih manis','Sama manis'];
    d.push({tipe:'pg',teks:`Resep A: ${b.s1} sendok sirup dan ${b.a1} gelas air.\nResep B: ${b.s2} sendok sirup dan ${b.a2} gelas air.\nMana yang lebih manis?`,opsi:o,kunci:{A:0,B:1,S:2}[b.h],tampil:el=>{el.innerHTML=alasan(b.s1,b.a1,b.s2,b.a2,'Resep A','Resep B')}})}
   {const nm=pilih([['laki-laki','perempuan'],['kucing','anjing'],['buku cerita','buku pelajaran']]);const [p,q]=rasioSoal(),g=r(2,6);const balik=R()<.5;

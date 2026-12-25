@@ -80,7 +80,7 @@ table.tp input.no{border-color:var(--bad);background:#fdeeee}
 <div class="dua-kolom">
 <div class="panel">
 <div class="cerita" id="cerita"></div>
-<table class="tp" id="tabel"></table>
+<table class="tp" id="tabel"><tr><th>x</th><th>y</th></tr></table>
 <div class="baris" style="margin-top:.6rem"><button class="primer" id="btnCekTabel">Periksa tabel</button><button id="btnSoalBaru">Soal baru</button></div>
 <div class="umpan" id="umpanTabel" role="status"></div>
 <div class="rumus" id="rumus"></div>
@@ -349,7 +349,7 @@ Nilai.init({wadah:'#wadahNilai',unit:3,kodeMedia:'F',pilihan:[[4,'P4 · Proporsi
    {const k=pilih([120,180,240,360]),v=pilih(pembagi(k).filter(x=>x>=30&&x<=90)),w=pilih(pembagi(k).filter(x=>x>=30&&x<=120&&x!==v));d.push({teks:`Dengan kecepatan ${v} km/jam, perjalanan memakan waktu ${k/v} jam. Berapa jam jika kecepatannya ${w} km/jam?`,jawab:k/w})}
    {const k=pilih([24,36,48,60]),a=pilih(pembagi(k).filter(v=>v>1&&v<=6)),b=pilih(pembagi(k).filter(v=>v>a&&v<=12));d.push({teks:`Makanan cukup untuk ${a} ekor kucing selama ${k/a} hari. Jika ada ${b} ekor kucing, makanan cukup untuk berapa hari?`,jawab:k/b})}
    {const k=pilih([24,36,48]),xs=pembagi(k).filter(v=>v>1&&v<k).slice(0,4),i=r(0,3);d.push({teks:`Tabel berbalik nilai: x = ${xs.join(', ')} dan y = ${xs.map((v,j)=>j===i?'…':k/v).join(', ')}. Berapa nilai yang kosong?`,jawab:k/xs[i]})}
-   for(let t=0;t<4;t++){let c;do{c=kartuAcak(R)}while(t<2&&c.j!==['berbalik','bukan'][t]);d.push({tipe:'pg',teks:`Jenis hubungan ini: ${c.teks}`,opsi:opsiJ,kunci:idxJ[c.j],tampil:el=>{el.innerHTML=`<div class="kecil">${c.alas}</div>`}})}
+   for(const target of ['berbalik','bukan',null,null]){let c=kartuAcak(R);for(let n=0;n<50&&target&&c.j!==target;n++)c=kartuAcak(R);d.push({tipe:'pg',teks:`Jenis hubungan ini: ${c.teks}`,opsi:opsiJ,kunci:idxJ[c.j],tampil:el=>{el.innerHTML=`<div class="kecil">${c.alas}</div>`}})}
    {const k=r(2,5)*1000,a=r(2,4),b=r(5,8);d.push({teks:`(Tentukan dulu jenisnya.) Harga ${a} kg gula ${rp(a*k*7)}. Berapa harga ${b} kg gula?`,jawab:b*k*7,kunci:rp(b*k*7)})}
    {const k=pilih([12,20,24,30]),a=pilih(pembagi(k).filter(v=>v>1&&v<k)),b=pilih(pembagi(k).filter(v=>v>1&&v<k&&v!==a));d.push({teks:`(Tentukan dulu jenisnya.) Sekotak permen dibagi sama rata: jika untuk ${a} anak, tiap anak mendapat ${k/a}. Jika untuk ${b} anak, tiap anak mendapat berapa?`,jawab:k/b})}
   }
