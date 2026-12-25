@@ -347,7 +347,7 @@ function gambarKisi(){let s='';const tumpuk=new Set(K.hasil&&!K.hasil.sah?K.hasi
  $('#svgK').innerHTML=s;const n=K.sel.length,sambung=tersambung(K.sel);
  $('#infoK').textContent=n<6?`${n} dari 6 persegi dipilih.`:n>6?'Terlalu banyak: pilih tepat 6 persegi.':sambung?'6 persegi sudah tersambung. Tekan Lipat.':'Keenam persegi belum saling bersambung sisi.';
  if(K.hasil&&K.t>=1)$('#infoK').textContent=K.hasil.sah?'Rangkaian ini jaring-jaring kubus.':'Rangkaian ini bukan jaring-jaring kubus.';
- $('#btnLipat').disabled=!(n===6&&sambung)}
+ $('#btnLipat').disabled=n!==6||!sambung}
 $('#svgK').addEventListener('click',e=>{const r=e.target.closest('rect');if(!r)return;const c=[+r.dataset.x,+r.dataset.y],k=kunci(c);const i=K.sel.findIndex(x=>kunci(x)===k);
  if(i>=0)K.sel.splice(i,1);else{if(K.sel.length>=6){$('#infoK').textContent='Sudah 6 persegi. Ketuk persegi kuning untuk melepasnya dulu.';return}K.sel.push(c)}
  berhenti();K.hasil=null;K.muka=null;K.t=0;$('#umpanK').textContent='';gambarKisi();gambarLipat()});
