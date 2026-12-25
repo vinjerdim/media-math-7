@@ -19,6 +19,7 @@ Isinya mengikuti rencana pertemuan di dokumen "Matematika Kelas 7" (Step 5).
 | 3 · Rasio dan Proporsi | Pencampur Sirup, Peta Berskala, Grafik Proporsi, Lab Laju, Tes Sumatif Unit 3 |
 | 4 · Bentuk Aljabar | Mesin Tebak Angka, Keping Aljabar, Pemeriksa Kesetaraan, Pembongkar Trik, Tes Sumatif Unit 4 |
 | 5 · Persamaan dan Pertidaksamaan Linear | Timbangan Persamaan, Model Batang Cerita, Garis Bilangan Pertidaksamaan, Perbandingan Tarif, Tes Sumatif Unit 5 |
+| 6 · Garis dan Sudut | Busur Virtual, Dua Garis Berpotongan, Garis Sejajar dan Transversal, Segitiga Lentur, Penyortir Bangun, Tes Sumatif Unit 6 |
 
 Kuis Review Harian adalah templat untuk semua unit: guru mengetik soal, menampilkannya di proyektor, mencatat jumlah jawaban benar, dan bisa membagikan tautan agar siswa mengerjakan sendiri di HP. Data kuis tersimpan di browser (localStorage) perangkat guru.
 
@@ -79,6 +80,17 @@ Unit 5 (persamaan dan pertidaksamaan diperiksa otomatis; bentuk yang setara dite
 | P7, P8 | Perbandingan Tarif | 10 soal tarif ojek (P7) atau paket langganan dan masalah campuran (P8) |
 | P10 | Tes Sumatif Unit 5 | 12 butir, kisi-kisi 2:3:3:2 untuk TP 7.19–7.22 |
 
+Unit 6 (soal bergambar digambar ulang untuk tiap murid):
+
+| Pertemuan | Media | Mode Nilai |
+|---|---|---|
+| P1 | Busur Virtual | 10 soal membaca busur, jenis sudut, sudut refleks, dan notasi ∠ABC |
+| P2 | Dua Garis Berpotongan | 10 soal sudut bertolak belakang, berpelurus, dan pada satu titik |
+| P3, P4 | Garis Sejajar dan Transversal | 10 soal sehadap dan berseberangan (P3) atau sepihak dan garis tidak sejajar (P4) |
+| P5 | Segitiga Lentur | 10 soal jumlah sudut dan sudut luar segitiga |
+| P6 | Penyortir Bangun | 10 soal nama dan sifat segitiga serta segi empat |
+| P8 | Tes Sumatif Unit 6 | 12 butir, kisi-kisi 1:2:3:2:2 untuk TP 7.23–7.27 |
+
 Cara kerjanya sama di semua media: murid mengisi kelas, nomor absen, dan nama; angka soal diacak per murid; setiap soal dijawab sekali; nilai 0–100 dan kode hasil (mis. `U1P3K-07-80-K4`) langsung keluar dan terkunci di perangkat. Guru menempel kode di Buku Nilai Kelas.
 
 ### Exit Ticket Unit 1
@@ -95,7 +107,7 @@ Cara kerjanya sama di semua media: murid mengisi kelas, nomor absen, dan nama; a
 `buku-nilai-kelas.html` adalah media guru untuk mencatat nilai tiap murid di setiap pertemuan:
 
 - Daftar murid per kelas (tempel nama, satu per baris).
-- Kolom penilaian per pertemuan: kategori exit ticket (belum, sebagian, benar semua) atau skor angka (tes, rubrik). Kolom bawaan Unit 1–5 bisa dimuat dengan satu tombol.
+- Kolom penilaian per pertemuan: kategori exit ticket (belum, sebagian, benar semua) atau skor angka (tes, rubrik). Kolom bawaan Unit 1–6 bisa dimuat dengan satu tombol.
 - Rekap capaian per TP per murid, dengan penanda murid yang perlu pendampingan (di bawah 60%).
 - Ekspor CSV untuk Excel dan file cadangan JSON untuk pindah perangkat.
 
@@ -106,5 +118,5 @@ index.html            daftar unit
 buku-nilai-kelas.html pencatat nilai murid (semua unit)
 unit-1/index.html     daftar media Unit 1
 unit-1/*.html         satu file per media
-unit-2/ … unit-5/     media Unit 2–5 (struktur sama)
+unit-2/ … unit-6/     media Unit 2–6 (struktur sama)
 ```
