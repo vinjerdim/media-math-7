@@ -103,7 +103,7 @@ th.nm{z-index:3;background:#f1f4fa}
 </section>
 
 <section id="t-kolom" class="panel tersembunyi">
-<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option></select></label><button id="btnPreset">Muat</button></div>
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option><option value="5">Unit 5 · Persamaan dan Pertidaksamaan</option></select></label><button id="btnPreset">Muat</button></div>
 <div id="daftarKolom"></div>
 <h3 style="margin-bottom:.3rem">Tambah kolom</h3>
 <div class="baris">
@@ -185,6 +185,18 @@ const PRESET={
   ['U4 P7 Nilai: membongkar trik','7.18','skor',100,'U4P7'],
   ['U4 P7 Teka-teki angka (rubrik 4 kriteria)','7.15–7.18','skor',16],
   ['U4 P8 Tes sumatif','7.15–7.18','skor',100,'U4P8']
+ ],
+ '5':[
+  ['U5 P1 Nilai: tanda sama dengan dan persamaan','7.19','skor',100,'U5P1'],
+  ['U5 P2 Nilai: persamaan dari cerita','7.19','skor',100,'U5P2'],
+  ['U5 P3 Nilai: menyelesaikan persamaan','7.20','skor',100,'U5P3'],
+  ['U5 P4 Nilai: persamaan lanjut','7.20','skor',100,'U5P4'],
+  ['U5 P5 Nilai: pertidaksamaan dan garis bilangan','7.21','skor',100,'U5P5'],
+  ['U5 P6 Nilai: membalik tanda','7.21','skor',100,'U5P6'],
+  ['U5 P7 Nilai: membandingkan tarif','7.22','skor',100,'U5P7'],
+  ['U5 P8 Nilai: paket langganan','7.22','skor',100,'U5P8'],
+  ['U5 P9 Memilih paket data internet (rubrik 4 kriteria)','7.21–7.22','skor',16],
+  ['U5 P10 Tes sumatif','7.19–7.22','skor',100,'U5P10']
  ]};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
 const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
