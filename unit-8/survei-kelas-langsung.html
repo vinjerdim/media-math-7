@@ -97,7 +97,7 @@ textarea{width:100%;min-height:90px;font:inherit;padding:.5rem;border:2px solid 
 <div class="pertanyaan" id="tTanya"></div>
 <p style="text-align:center">Kode survei: <span class="kode" id="tKode">–</span><br><span class="kecil">Siswa membuka media ini di HP, memilih tab “HP siswa”, mengetik kode, lalu memilih jawaban. Guru memindai kode QR di HP siswa atau mengetuk tombol saat siswa mengangkat tangan.</span></p>
 <div class="tombol-pilihan" id="tTombol"></div>
-<div class="baris" id="barisNum" style="display:none"><input id="gNilai" inputmode="decimal" placeholder="angka" style="width:9rem"><button class="primer" id="btnCatatNum">Catat</button></div>
+<div class="baris" id="barisNum" style="display:none"><input id="gNilai" aria-label="Nilai jawaban angka" inputmode="decimal" placeholder="angka" style="width:9rem"><button class="primer" id="btnCatatNum">Catat</button></div>
 <div class="baris"><button id="btnPindai">Pindai QR siswa</button><button id="btnBatal" disabled>Batalkan data terakhir</button></div>
 <div id="wadahKamera" class="tersembunyi"><video id="video" playsinline muted></video><div class="baris"><button id="btnStopPindai">Berhenti memindai</button></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -115,7 +115,7 @@ textarea{width:100%;min-height:90px;font:inherit;padding:.5rem;border:2px solid 
 <div class="isian"><label>Kode survei di layar guru<input id="sKode" maxlength="3" autocomplete="off" autocapitalize="characters" placeholder="mis. KTB"></label></div>
 <p class="kecil">Lalu pilih huruf jawabanmu (lihat daftar di layar guru), atau ketik angka untuk survei numerik.</p>
 <div class="siswa-pil" id="sPil"></div>
-<div class="baris" style="margin-top:.5rem"><input id="sNum" inputmode="decimal" placeholder="jawaban angka" style="width:10rem"><button id="btnSNum">Kirim angka</button></div>
+<div class="baris" style="margin-top:.5rem"><input id="sNum" aria-label="Jawaban angka" inputmode="decimal" placeholder="jawaban angka" style="width:10rem"><button id="btnSNum">Kirim angka</button></div>
 <div class="umpan" id="umpanS" role="status"></div>
 </div>
 <div id="sLangkah2" class="tersembunyi" style="text-align:center">
