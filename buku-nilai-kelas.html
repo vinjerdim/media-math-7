@@ -103,7 +103,7 @@ th.nm{z-index:3;background:#f1f4fa}
 </section>
 
 <section id="t-kolom" class="panel tersembunyi">
-<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option></select></label><button id="btnPreset">Muat</button></div>
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option></select></label><button id="btnPreset">Muat</button></div>
 <div id="daftarKolom"></div>
 <h3 style="margin-bottom:.3rem">Tambah kolom</h3>
 <div class="baris">
@@ -163,6 +163,17 @@ const PRESET={
   ['U2 P9 Nilai: belanja hemat','7.9–7.10','skor',100,'U2P9'],
   ['U2 P9 Belanja hemat (rubrik 4 kriteria)','7.9–7.10','skor',16],
   ['U2 P10 Tes sumatif','7.6–7.10','skor',100,'U2P10']
+ ],
+ '3':[
+  ['U3 P1 Nilai: rasio','7.11','skor',100,'U3P1'],
+  ['U3 P2 Nilai: skala peta','7.12','skor',100,'U3P2'],
+  ['U3 P3 Nilai: denah berskala','7.12','skor',100,'U3P3'],
+  ['U3 P4 Nilai: proporsi senilai','7.13','skor',100,'U3P4'],
+  ['U3 P5 Nilai: berbalik nilai','7.13','skor',100,'U3P5'],
+  ['U3 P6 Nilai: harga satuan','7.14','skor',100,'U3P6'],
+  ['U3 P7 Nilai: kecepatan dan debit','7.14','skor',100,'U3P7'],
+  ['U3 P8 Tes sumatif','7.11–7.14','skor',100,'U3P8'],
+  ['U3 P8 Denah sekolah berskala (rubrik 4 kriteria)','7.12','skor',16]
  ]};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
 const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
