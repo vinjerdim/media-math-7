@@ -103,7 +103,7 @@ th.nm{z-index:3;background:#f1f4fa}
 </section>
 
 <section id="t-kolom" class="panel tersembunyi">
-<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option></select></label><button id="btnPreset">Muat</button></div>
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option></select></label><button id="btnPreset">Muat</button></div>
 <div id="daftarKolom"></div>
 <h3 style="margin-bottom:.3rem">Tambah kolom</h3>
 <div class="baris">
@@ -150,6 +150,19 @@ const PRESET={
   ['U1 P7 Nilai: masalah cerita','7.5','skor',100,'U1P7'],
   ['U1 P8 Tes sumatif','7.1–7.5','skor',100,'U1P8'],
   ['U1 P8 Laporan suhu (rubrik 4 kriteria)','7.5','skor',16]
+ ],
+ '2':[
+  ['U2 P1 Nilai: bentuk setara dan urutan','7.6','skor',100,'U2P1'],
+  ['U2 P2 Nilai: menyederhanakan dengan FPB','7.6','skor',100,'U2P2'],
+  ['U2 P3 Nilai: penjumlahan pecahan','7.7','skor',100,'U2P3'],
+  ['U2 P4 Nilai: pengurangan pecahan','7.7','skor',100,'U2P4'],
+  ['U2 P5 Nilai: perkalian','7.8','skor',100,'U2P5'],
+  ['U2 P6 Nilai: pembagian','7.8','skor',100,'U2P6'],
+  ['U2 P7 Nilai: pembulatan dan estimasi','7.9','skor',100,'U2P7'],
+  ['U2 P8 Nilai: persen dan promo','7.10','skor',100,'U2P8'],
+  ['U2 P9 Nilai: belanja hemat','7.9–7.10','skor',100,'U2P9'],
+  ['U2 P9 Belanja hemat (rubrik 4 kriteria)','7.9–7.10','skor',16],
+  ['U2 P10 Tes sumatif','7.6–7.10','skor',100,'U2P10']
  ]};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
 const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
