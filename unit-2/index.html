@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 2 · Bilangan Rasional</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+.grid a{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1rem;text-decoration:none;color:var(--ink)}
+.grid a:hover{border-color:var(--acc)}
+.grid h2{margin:0 0 .3rem;font-size:1.15rem;color:var(--acc)}
+.grid p{margin:0}
+</style>
+</head>
+<body>
+<header><a href="../index.html">← Semua unit</a><h1>Unit 2 · Bilangan Rasional</h1><button id="btnProyektor">Layar proyektor</button></header>
+<main>
+<p>Media bertanda <b style="color:var(--ok)">Mode Nilai</b> punya tab untuk murid mengerjakan soal secara individu di HP; nilai 0–100 dan kode hasil langsung keluar, lalu kodenya ditempel di Buku Nilai Kelas.</p>
+<div class="grid">
+<a href="../unit-1/kuis-review-harian.html"><h2>Kuis Review Harian</h2><p>Templat kuis 4–5 soal untuk awal pelajaran (sama dengan Unit 1).</p><p class="kecil">Pertemuan 2–10</p></a>
+<a href="garis-bilangan-rasional.html"><h2>Garis Bilangan Rasional</h2><p>Menempatkan pecahan, desimal, dan persen di garis bilangan dengan zoom; bentuk setara; menyederhanakan dengan FPB lewat pohon faktor.</p><p class="kecil">Pertemuan 1 dan 2</p><p class="kecil benar">Mode Nilai: P1, P2</p></a>
+<a href="batang-pecahan.html"><h2>Batang Pecahan</h2><p>Memotong ulang batang ke penyebut KPK untuk penjumlahan dan pengurangan; menempel potongan untuk pembagian.</p><p class="kecil">Pertemuan 3, 4, dan 6</p><p class="kecil benar">Mode Nilai: P3, P4, P6</p></a>
+<a href="model-luas-pecahan.html"><h2>Model Luas Pecahan</h2><p>Perkalian pecahan, desimal, dan pecahan campuran sebagai luas persegi panjang.</p><p class="kecil">Pertemuan 5</p><p class="kecil benar">Mode Nilai: P5</p></a>
+<a href="penaksir-cepat.html"><h2>Penaksir Cepat</h2><p>Lomba menaksir berwaktu, pembulatan di garis bilangan, dan angka penting.</p><p class="kecil">Pertemuan 7</p><p class="kecil benar">Mode Nilai: P7</p></a>
+<a href="pembanding-promo.html"><h2>Pembanding Promo</h2><p>Membandingkan diskon persen, beli n gratis m, potongan, dan diskon bertingkat; mode anggaran untuk tugas Belanja hemat.</p><p class="kecil">Pertemuan 8 dan 9</p><p class="kecil benar">Mode Nilai: P8, P9</p></a>
+<a href="tes-unit-2.html"><h2>Tes Sumatif Unit 2</h2><p>10 soal (2 per TP 7.6–7.10), angka berbeda per murid, nilai otomatis.</p><p class="kecil">Pertemuan 10</p><p class="kecil benar">Mode Nilai: P10</p></a>
+<a href="../buku-nilai-kelas.html"><h2>Buku Nilai Kelas</h2><p>Tempel kode hasil murid agar nilai langsung masuk; pilih preset Unit 2.</p><p class="kecil">Pertemuan 1–10 (guru)</p></a>
+</div>
+<p class="kecil">Tugas kinerja Belanja hemat (P9) tetap dinilai juga dengan rubrik di Buku Nilai (skor 16).</p>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+</script>
+</body>
+</html>
