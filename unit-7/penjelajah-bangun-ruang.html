@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Penjelajah Bangun Ruang</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.nilai-form{display:grid;gap:.55rem;max-width:420px}
+.nilai-form label{display:grid;gap:.2rem;font-weight:600}
+.nilai-form input,.nilai-form select{width:100%}
+.nilai-bar{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted);font-weight:700;margin-bottom:.5rem}
+.nilai-hasil{text-align:center}
+.nilai-hasil .skor{font-size:3.6rem;font-weight:800;line-height:1}
+.nilai-hasil .kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(1.15rem,6.2vw,1.8rem);white-space:nowrap;font-weight:800;letter-spacing:.05em;background:#fffbea;border:2px dashed var(--pos);border-radius:12px;padding:.35rem .8rem;display:inline-block;margin:.4rem 0}
+.nilai-rinci{text-align:left;font-size:.95rem;margin-top:.6rem;max-height:40vh;overflow:auto}
+.nilai-rinci div{padding:.2rem 0;border-bottom:1px solid var(--line)}
+.tab-nilai{border-color:var(--ok)!important;color:var(--ok)}
+.tab-nilai.aktif{background:var(--ok)!important;color:#fff!important}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-size:.92em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr>span:last-child{padding:0 .15em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opsi-nl button.aktif{background:var(--acc);border-color:var(--acc);color:#fff}
+svg.kanvas{width:100%;max-width:560px;margin:0 auto;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);user-select:none;touch-action:none;cursor:grab}
+.pilih{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0}
+.isian{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:.5rem;align-items:end;margin-top:.5rem}
+.isian label{display:flex;flex-direction:column;font-size:.85rem;font-weight:700;color:var(--muted);gap:.2rem}
+.isian input{min-height:48px;font-size:1.1rem;padding:0 .5rem;border:2px solid var(--line);border-radius:10px;width:100%;background:#fff}
+input[type=range]{width:100%;height:44px}
+.info{font-size:1.05rem;font-weight:700;margin:.4rem 0;line-height:1.6}
+.hitung{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;font-size:1.15rem;font-weight:700}
+.hitung .angka{font-size:1.8rem;color:var(--acc);min-width:2ch;text-align:center}
+.legenda{display:flex;gap:.8rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:.3rem 0}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.cek{display:flex;gap:1rem;flex-wrap:wrap;margin:.3rem 0}
+.cek label{display:flex;align-items:center;gap:.35rem;min-height:44px;font-weight:600}
+.cek input{width:22px;height:22px}
+table.unsur{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:.5rem}
+table.unsur th,table.unsur td{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:center}
+table.unsur th:first-child,table.unsur td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 7</a>
+<h1>Penjelajah Bangun Ruang</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode" role="tablist">
+<button data-m="jelajah" class="aktif">Jelajah</button>
+<button data-m="hitung">Hitung unsur</button>
+<button data-m="nilai" class="tab-nilai">Mode Nilai</button>
+</div>
+
+<section class="panel" id="p-bangun">
+<div class="pilih" id="pilihBangun">
+<button data-b="kubus" class="aktif">Kubus</button><button data-b="balok">Balok</button><button data-b="prisma">Prisma</button><button data-b="limas">Limas</button><button data-b="tabung">Tabung</button><button data-b="kerucut">Kerucut</button>
+</div>
+<label class="kecil" id="wadahN" style="display:block">Bentuk alas: segi <b id="nO">3</b><input type="range" id="n" min="3" max="8" value="3" aria-label="banyak sisi alas"></label>
+<svg class="kanvas" id="svg" viewBox="0 0 420 340" aria-label="bangun ruang yang bisa diputar"></svg>
+<div class="kecil" style="text-align:center;margin-top:.3rem">Seret bangun untuk memutarnya.</div>
+</section>
+
+<section id="p-jelajah" class="panel">
+<div class="pilih" id="sorot"><button data-s="">Tanpa sorotan</button><button data-s="sisi">Sorot sisi</button><button data-s="rusuk">Sorot rusuk</button><button data-s="titik">Sorot titik sudut</button></div>
+<div class="cek"><label><input type="checkbox" id="cekTrans"> transparan (lihat rusuk belakang)</label><label><input type="checkbox" id="cekLabel"> label alas, tutup, selimut, sisi tegak</label></div>
+<div class="legenda" id="legenda"></div>
+<div class="info" id="infoJ" role="status"></div>
+</section>
+
+<section id="p-hitung" class="panel tersembunyi">
+<div class="pilih" id="apaHitung"><button data-h="rusuk" class="aktif">Hitung rusuk</button><button data-h="titik">Hitung titik sudut</button><button data-h="sisi">Hitung sisi</button></div>
+<div class="hitung">Sudah ditandai: <span class="angka" id="jml">0</span><button id="btnHapus">Hapus tanda</button></div>
+<div class="kecil">Ketuk setiap bagian satu kali; ketuk lagi untuk membatalkan. Putar bangun atau nyalakan transparan agar bagian belakang ikut terhitung.</div>
+<div class="cek"><label><input type="checkbox" id="cekTrans2"> transparan</label></div>
+<div class="isian"><label>Sisi (S)<input id="inS" inputmode="numeric"></label><label>Rusuk (R)<input id="inR" inputmode="numeric"></label><label>Titik sudut (T)<input id="inT" inputmode="numeric"></label></div>
+<div class="baris" style="margin-top:.5rem"><button class="primer" id="btnCekU">Periksa tabel</button></div>
+<div class="umpan" id="umpanU" role="status"></div>
+<table class="unsur" id="tabelU"><tr><th>Bangun</th><th>S</th><th>R</th><th>T</th><th>S + T − R</th></tr></table>
+</section>
+
+<section id="p-nilai" class="panel tersembunyi"><div id="wadahNilai"></div></section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+// Ruang: bangun ruang sederhana, jaring-jaring, lipatan, dan gambar SVG (tanpa pustaka luar)
+const Ruang=(()=>{
+ const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>{const l=len(a)||1;return mul(a,1/l)};
+ const rot=(p,a,d,t)=>{const v=sub(p,a),c=Math.cos(t),s=Math.sin(t);return add(a,add(add(mul(v,c),mul(cross(d,v),s)),mul(d,dot(d,v)*(1-c))))};
+ const pusat=ps=>{const c=[0,0,0];ps.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2]});return mul(c,1/ps.length)};
+ const normal=ps=>{let n=[0,0,0];for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length];n=add(n,[(a[1]-b[1])*(a[2]+b[2]),(a[2]-b[2])*(a[0]+b[0]),(a[0]-b[0])*(a[1]+b[1])])}return norm(n)};
+ // ---- pembuat bangun: V titik 3D, F sisi {v:[id..], peran, halus}
+ function selesai(V,F,info){const c=pusat(V);F.forEach(f=>{let n=normal(f.v.map(i=>V[i]));if(dot(n,sub(pusat(f.v.map(i=>V[i])),c))<0){f.v.reverse();n=mul(n,-1)}f.n=n});
+  const E=new Map();F.forEach((f,fi)=>f.v.forEach((a,k)=>{const b=f.v[(k+1)%f.v.length],key=a<b?a+'_'+b:b+'_'+a;if(!E.has(key))E.set(key,{a:Math.min(a,b),b:Math.max(a,b),f:[]});E.get(key).f.push(fi)}));
+  return {V,F,E:[...E.values()],...info}}
+ function poligon(n,r,z,putar=0){const a=[];for(let i=0;i<n;i++){const t=putar+2*Math.PI*i/n;a.push([r*Math.cos(t),r*Math.sin(t),z])}return a}
+ function prismaDari(alas,h,info,halus){const n=alas.length,V=[...alas.map(p=>[p[0],p[1],0]),...alas.map(p=>[p[0],p[1],h])];
+  const F=[{v:[...Array(n).keys()],peran:'alas'},{v:[...Array(n).keys()].map(i=>i+n),peran:'tutup'}];
+  for(let i=0;i<n;i++){const j=(i+1)%n;F.push({v:[i,j,j+n,i+n],peran:halus?'selimut':'sisi tegak',halus})}return selesai(V,F,info)}
+ const balok=(p,l,t)=>prismaDari([[-p/2,-l/2],[p/2,-l/2],[p/2,l/2],[-p/2,l/2]],t,{nama:p===l&&l===t?'kubus':'balok',jenis:'prisma',n:4,ukuran:{p,l,t}});
+ const kubus=s=>balok(s,s,s);
+ const prisma=(n,r,h)=>{const pt=poligon(n,r,0,-Math.PI/2+(n%2?0:Math.PI/n));return prismaDari(pt.map(p=>[p[0],p[1]]),h,{nama:'prisma segi'+NAMA_N[n],jenis:'prisma',n})};
+ const prismaSisi=(a,b,c,h)=>{// prisma segitiga dengan sisi alas a,b,c
+  const x=(a*a+c*c-b*b)/(2*a),y=Math.sqrt(Math.max(0,c*c-x*x));const pt=[[0,0],[a,0],[x,y]],m=[(a+x)/3,y/3];return prismaDari(pt.map(p=>[p[0]-m[0],p[1]-m[1]]),h,{nama:'prisma segitiga',jenis:'prisma',n:3,ukuran:{a,b,c,t:h}})};
+ function limas(n,r,h,info){const V=[...poligon(n,r,0,-Math.PI/2+(n%2?0:Math.PI/n)),[0,0,h]];const F=[{v:[...Array(n).keys()],peran:'alas'}];
+  for(let i=0;i<n;i++)F.push({v:[i,(i+1)%n,n],peran:'sisi tegak'});return selesai(V,F,info||{nama:'limas segi'+NAMA_N[n],jenis:'limas',n})}
+ const limasPersegi=(a,h)=>{const s=limas(4,a/Math.SQRT2,h,{nama:'limas segi empat',jenis:'limas',n:4,ukuran:{a,t:h}});return s};
+ const tabung=(r,h,seg=28)=>{const s=prismaDari(poligon(seg,r,0).map(p=>[p[0],p[1]]),h,{nama:'tabung',jenis:'tabung',n:seg,ukuran:{r,t:h}},true);return s};
+ const kerucut=(r,h,seg=28)=>{const s=limas(seg,r,h,{nama:'kerucut',jenis:'kerucut',n:seg,ukuran:{r,t:h}});s.F.forEach((f,i)=>{if(i){f.halus=true;f.peran='selimut'}});return s};
+ const NAMA_N={3:'tiga',4:'empat',5:'lima',6:'enam',7:'tujuh',8:'delapan'};
+ // ---- unsur logis (sisi, rusuk, titik sudut) untuk dihitung siswa
+ function unsur(S){const rusuk=[],grup=new Map();S.E.forEach((e,i)=>{const [f1,f2]=e.f,h1=S.F[f1].halus,h2=S.F[f2].halus;if(h1&&h2)return;
+   if(h1||h2){const cap=h1?f2:f1;if(!grup.has(cap)){grup.set(cap,rusuk.length);rusuk.push({e:[],lengkung:true})}rusuk[grup.get(cap)].e.push(i)}else rusuk.push({e:[i]})});
+  const titik=[];S.V.forEach((p,i)=>{const fs=S.F.filter(f=>f.v.includes(i));if(fs.length&&!fs.some(f=>f.halus))titik.push(i)});
+  const sisi=S.F.filter(f=>!f.halus).length+(S.F.some(f=>f.halus)?1:0);
+  const puncak=S.jenis==='kerucut'?S.V.length-1:null;return {sisi,rusuk,titik,puncak}}
+ // ---- jaring-jaring dari bangun: induk[fi] = indeks sisi induk (-1 untuk akar)
+ function sisiBersama(S,f,g){const a=S.F[f].v,b=S.F[g].v;const c=a.filter(x=>b.includes(x));return c.length===2?c:null}
+ function jaring(S,induk){const akar=induk.indexOf(-1),F=S.F;const chain=fi=>{const r=[];for(let f=fi;induk[f]!==-1;f=induk[f])r.push(f);return r};
+  const putarSisi={};F.forEach((f,fi)=>{if(fi===akar)return;const g=induk[fi],sb=sisiBersama(S,fi,g);if(!sb)throw Error('bukan tetangga '+fi+' '+g);
+   const a=S.V[sb[0]],d=norm(sub(S.V[sb[1]],a));const al=Math.acos(Math.max(-1,Math.min(1,dot(F[fi].n,F[g].n))));
+   const tanda=dot(rot(add(a,F[fi].n),a,d,al),F[g].n)-dot(a,F[g].n)>dot(rot(add(a,F[fi].n),a,d,-al),F[g].n)-dot(a,F[g].n)?1:-1;putarSisi[fi]={a,d,t:tanda*al,al,sb}});
+  const n0=F[akar].n,o=S.V[F[akar].v[0]],e1=norm(sub(S.V[F[akar].v[1]],o)),e3=mul(n0,-1),e2=cross(e3,e1);
+  const muka=F.map((f,fi)=>{const ps=f.v.map(i=>{let p=S.V[i];chain(fi).forEach(c=>{const q=putarSisi[c];p=rot(p,q.a,q.d,q.t)});const v=sub(p,o);return [dot(v,e1),dot(v,e2)]});
+   const m={pts:ps,ids:f.v,induk:induk[fi],peran:f.peran,halus:f.halus};if(fi!==akar){const q=putarSisi[fi];m.engsel=[f.v.indexOf(q.sb[0]),f.v.indexOf(q.sb[1])];m.sudut=q.al}return m});
+  return siapkan(muka)}
+ // jaring dari daftar muka datar {pts,induk,engsel:[i,j],sudut,ids?}
+ function siapkan(muka){muka.forEach(m=>{if(m.induk<0)return;const a=[...m.pts[m.engsel[0]],0],b=[...m.pts[m.engsel[1]],0],d=norm(sub(b,a)),c=[...pusat(m.pts.map(p=>[...p,0]))];m.a=a;m.d=d;m.tanda=rot(c,a,d,0.2)[2]>0?1:-1});
+  muka.urut=[];const sudah=new Set();const kunjung=i=>{if(sudah.has(i))return;if(muka[i].induk>=0)kunjung(muka[i].induk);sudah.add(i);muka.urut.push(i)};muka.forEach((m,i)=>kunjung(i));return muka}
+ function lipat(muka,t,tiap){// tiap: fungsi opsional (i)=>faktor 0..1 per muka
+  const hasil=muka.map(m=>m.pts.map(p=>[p[0],p[1],0]));const rantai=i=>{const r=[];for(let f=i;muka[f].induk>=0;f=muka[f].induk)r.push(f);return r};
+  return muka.map((m,i)=>m.pts.map(p=>{let q=[p[0],p[1],0];rantai(i).forEach(c=>{const k=muka[c];const tt=tiap?tiap(c,t):t;q=rot(q,k.a,k.d,k.tanda*k.sudut*tt)});return q}))}
+ // ---- tampilan SVG
+ function proyektor(yaw,pitch){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  return p=>{const x=p[0]*cy-p[1]*sy,y=p[0]*sy+p[1]*cy,z=p[2];const y2=y*cp-z*sp,z2=y*sp+z*cp;return [x,-z2,y2]}}
+ function batas(polis,pr){let a=1e9,b=-1e9,c=1e9,d=-1e9;polis.forEach(ps=>ps.forEach(p=>{const q=pr(p);a=Math.min(a,q[0]);b=Math.max(b,q[0]);c=Math.min(c,q[1]);d=Math.max(d,q[1])}));return {x0:a,x1:b,y0:c,y1:d}}
+ function bolaBatas(polis){const all=polis.flat();const c=pusat(all);let r=0;all.forEach(p=>r=Math.max(r,len(sub(p,c))));return {c,r}}
+ const WARNA={alas:'#7fb2f0',tutup:'#9cc7f5','sisi tegak':'#f6c76a',selimut:'#f3b25b'};
+ function f1(x){return Math.round(x*10)/10}
+ /* gambar(polis, opsi): polis = daftar poligon 3D; opsi: yaw,pitch,lebar,tinggi,pad,isi(i),garis(i,k)->{w,warna,putus}|null,bola */
+ function gambar(polis,o){const pr=proyektor(o.yaw,o.pitch),W=o.lebar,H=o.tinggi,pad=o.pad||20;const B=o.bola||bolaBatas(polis);const sk=Math.min(W,H)/2/(B.r||1)*(o.zoom||0.92);const cc=pr(B.c);
+  const P=p=>{const q=pr(p);return [W/2+(q[0]-cc[0])*sk,H/2+(q[1]-cc[1])*sk+(o.geserY||0),q[2]]};
+  const data=polis.map((ps,i)=>{const q=ps.map(P);return {i,q,dz:q.reduce((s,p)=>s+p[2],0)/q.length,mx:Math.max(...q.map(p=>p[2]))}});
+  data.sort((a,b)=>(b.dz-a.dz)||(b.mx-a.mx));let s='';const garisDepan=[];
+  data.forEach(d=>{const n=normal(polis[d.i].map(pr));const hadap=n[2]<0;const fill=o.isi?o.isi(d.i,hadap):'#ddd';
+   s+=`<polygon points="${d.q.map(p=>f1(p[0])+','+f1(p[1])).join(' ')}" fill="${fill}" fill-opacity="${o.alpha==null?0.92:o.alpha}" stroke="${o.garisTipis||'none'}" stroke-width="0.6" stroke-linejoin="round"/>`;
+   if(o.garis)d.q.forEach((p,k)=>{const g=o.garis(d.i,k,hadap);if(!g)return;const r=d.q[(k+1)%d.q.length];const el=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(r[0])}" y2="${f1(r[1])}" stroke="${g.warna||'#223'}" stroke-width="${g.w||2}" stroke-linecap="round"${g.putus?' stroke-dasharray="5 5"':''}/>`;if(o.transparan)garisDepan.push(el);else s+=el})});
+  return {svg:s+garisDepan.join(''),P}}
+ // gambar bangun utuh untuk soal (statis)
+ function svgBangun(S,o={}){const W=o.lebar||300,H=o.tinggi||240;const polis=S.F.map(f=>f.v.map(i=>S.V[i]));const pr=proyektor(o.yaw??0.55,o.pitch??0.42);
+  const depan=S.F.map(f=>normal(f.v.map(i=>pr(S.V[i])))[2]<0);const kunciE=new Map();S.E.forEach(e=>kunciE.set(e.a+'_'+e.b,e));
+  const B=bolaBatas(polis);const P=p=>{const q=pr(p),c=pr(B.c),sk=Math.min(W,H)/2/B.r*0.9;return [W/2+(q[0]-c[0])*sk,H/2+(q[1]-c[1])*sk]};
+  let s='';S.F.forEach((f,fi)=>{if(!depan[fi])return;s+=`<polygon points="${f.v.map(i=>P(S.V[i]).map(f1).join(',')).join(' ')}" fill="${o.warna?o.warna(f,fi):WARNA[f.peran]}" fill-opacity="0.85"/>`});
+  S.E.forEach(e=>{const [a,b]=e.f;const h1=S.F[a].halus,h2=S.F[b].halus;const terlihat=depan[a]||depan[b];
+   if(h1&&h2){if(depan[a]!==depan[b]){const p=P(S.V[e.a]),q=P(S.V[e.b]);s+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="#223" stroke-width="2"/>`}return}
+   const p=P(S.V[e.a]),q=P(S.V[e.b]);s+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="#223" stroke-width="${terlihat?2.2:1.4}" ${terlihat?'':'stroke-dasharray="5 4" stroke-opacity="0.7"'} stroke-linecap="round"/>`});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${o.maks||300}px;display:block;margin:.5rem auto;background:#fff;border:1px solid var(--line);border-radius:12px" role="img" aria-label="${o.label||'gambar bangun ruang'}">${s}</svg>`}
+ // gambar jaring-jaring datar (2D) untuk soal
+ function svgJaring(muka,o={}){const W=o.lebar||320,H=o.tinggi||240;let a=1e9,b=-1e9,c=1e9,d=-1e9;muka.forEach(m=>m.pts.forEach(p=>{a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}));
+  const pad=o.pad??14,sk=Math.min((W-2*pad)/(b-a||1),(H-2*pad)/(d-c||1));const ox=(W-(b-a)*sk)/2,oy=(H-(d-c)*sk)/2;const P=p=>[ox+(p[0]-a)*sk,oy+(d-p[1])*sk];
+  let s='';muka.forEach((m,i)=>{s+=`<polygon points="${m.pts.map(p=>P(p).map(f1).join(',')).join(' ')}" fill="${o.warna?o.warna(m,i):WARNA[m.peran]||'#cfe0f7'}" fill-opacity="0.85" stroke="${m.halus?'none':'#223'}" stroke-width="1.8" stroke-linejoin="round"/>`;
+   if(o.label&&o.label(m,i)){const q=P(pusatDatar(m.pts));s+=`<text x="${f1(q[0])}" y="${f1(q[1]+7)}" font-size="${o.fs||20}" font-weight="700" text-anchor="middle" fill="#223">${o.label(m,i)}</text>`}});
+  if(muka.some(m=>m.halus)){// garis tepi untuk bagian lengkung
+   const kunci=new Map();muka.forEach(m=>m.pts.forEach((p,k)=>{const q=m.pts[(k+1)%m.pts.length];const id=[m.ids?m.ids[k]:k,m.ids?m.ids[(k+1)%m.ids.length]:k];const key=P(p).map(Math.round).join()+'|'+P(q).map(Math.round).join();const rev=P(q).map(Math.round).join()+'|'+P(p).map(Math.round).join();if(kunci.has(rev))kunci.get(rev).n++;else kunci.set(key,{p,q,n:1})}));
+   kunci.forEach(v=>{if(v.n===1){const p=P(v.p),q=P(v.q);s+=`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="#223" stroke-width="1.8" stroke-linecap="round"/>`}})}
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${o.maks||320}px;display:block;margin:.5rem auto;background:#fff;border:1px solid var(--line);border-radius:12px" role="img" aria-label="${o.ariaLabel||'gambar jaring-jaring'}">${s}${o.tambah?o.tambah(P,sk):''}</svg>`}
+ const pusatDatar=ps=>[ps.reduce((s,p)=>s+p[0],0)/ps.length,ps.reduce((s,p)=>s+p[1],0)/ps.length];
+ // ---- kubus dari petak (kisi): sel [[x,y],...]
+ function lipatKubus(sel){// kembalikan {muka:[n per sel], sah, tumpuk:[indeks sel], induk}
+  const key=c=>c[0]+','+c[1],idx=new Map(sel.map((c,i)=>[key(c),i]));const st=sel.map(()=>null),induk=sel.map(()=>-2);if(!sel.length)return null;
+  st[0]={n:[0,0,-1],u:[1,0,0],v:[0,1,0]};induk[0]=-1;const q=[0];
+  while(q.length){const i=q.shift(),c=sel[i],o=st[i];
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const j=idx.get(key([c[0]+dx,c[1]+dy]));if(j==null||st[j])return;let s;
+    if(dx===1)s={n:o.u,u:mul(o.n,-1),v:o.v};else if(dx===-1)s={n:mul(o.u,-1),u:o.n,v:o.v};else if(dy===1)s={n:o.v,u:o.u,v:mul(o.n,-1)};else s={n:mul(o.v,-1),u:o.u,v:o.n};
+    st[j]=s;induk[j]=i;q.push(j)})}
+  if(st.some(s=>!s))return {tersambung:false};
+  const kode=st.map(s=>s.n.map(Math.round).join());const hit={};kode.forEach(k=>hit[k]=(hit[k]||0)+1);
+  return {tersambung:true,kode,induk,sah:sel.length===6&&Object.keys(hit).length===6,tumpuk:kode.map((k,i)=>hit[k]>1?i:-1).filter(i=>i>=0)}}
+ function jaringKisi(sel,induk,sudut=Math.PI/2){// muka datar untuk dilipat
+  const muka=sel.map((c,i)=>({pts:[[c[0],-c[1]],[c[0]+1,-c[1]],[c[0]+1,-c[1]-1],[c[0],-c[1]-1]],induk:induk[i],peran:'sisi tegak'}));
+  muka.forEach((m,i)=>{if(m.induk<0)return;const p=muka[m.induk].pts;const sama=m.pts.map((a,k)=>p.findIndex(b=>Math.abs(a[0]-b[0])<1e-9&&Math.abs(a[1]-b[1])<1e-9)>=0?k:-1).filter(k=>k>=0);m.engsel=sama;m.sudut=sudut});
+  return siapkan(muka)}
+ function kanonik(sel){const T=[([x,y])=>[x,y],([x,y])=>[-x,y],([x,y])=>[x,-y],([x,y])=>[-x,-y],([x,y])=>[y,x],([x,y])=>[-y,x],([x,y])=>[y,-x],([x,y])=>[-y,-x]];
+  return T.map(t=>{const p=sel.map(t);const mx=Math.min(...p.map(c=>c[0])),my=Math.min(...p.map(c=>c[1]));return p.map(c=>[c[0]-mx,c[1]-my]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).map(c=>c.join(',')).join(';')}).sort()[0]}
+ // 11 jaring-jaring kubus (untuk soal)
+ const JARING11=['0,1;1,1;2,1;3,1;0,0;0,2','0,1;1,1;2,1;3,1;0,0;1,2','0,1;1,1;2,1;3,1;0,0;2,2','0,1;1,1;2,1;3,1;0,0;3,2','0,1;1,1;2,1;3,1;1,0;1,2','0,1;1,1;2,1;3,1;1,0;2,2',
+  '0,0;1,0;1,1;2,1;3,1;1,2','0,0;1,0;1,1;2,1;3,1;2,2','0,0;1,0;1,1;2,1;3,1;3,2','0,0;1,0;1,1;2,1;2,2;3,2','0,0;1,0;2,0;2,1;3,1;4,1'].map(s=>s.split(';').map(c=>c.split(',').map(Number)));
+ return {balok,kubus,prisma,prismaSisi,limas,limasPersegi,tabung,kerucut,unsur,jaring,siapkan,lipat,gambar,proyektor,svgBangun,svgJaring,lipatKubus,jaringKisi,kanonik,JARING11,normal,pusat,bolaBatas,WARNA,NAMA_N,sisiBersama,pusatDatar}})();
+</script>
+<script>
+/* Modul Mode Nilai: identitas murid, soal acak per murid, nilai 0-100 dan kode hasil */
+const Nilai=(()=>{
+ const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+ const pad=n=>String(n).padStart(2,'0');
+ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let cfg=null,ses=null,w=null;
+ const kodeP=()=>`U${cfg.unit}P${ses.p}${cfg.kodeMedia}`;
+ const kunci=()=>`mm7-nilai-${kodeP()}-${ses.kelas.toUpperCase()}-${ses.absen}`;
+ function init(c){cfg=c;w=document.querySelector(c.wadah);form()}
+ function form(){
+  ses=null;
+  const pil=cfg.pilihan?`<label>Bagian <select id="nlP">${cfg.pilihan.map(([p,t])=>`<option value="${p}">${esc(t)}</option>`).join('')}</select></label>`:'';
+  w.innerHTML=`<div class="nilai-form"><b>Mode Nilai</b><div class="kecil">${cfg.ket}</div>${pil}
+  <label>Kelas <input type="text" id="nlKelas" placeholder="mis. 7A" autocomplete="off"></label>
+  <label>Nomor absen <input type="number" id="nlAbsen" min="1" max="60"></label>
+  <label>Nama <input type="text" id="nlNama" autocomplete="off"></label>
+  <button class="primer" id="nlMulai">Mulai</button><div class="umpan salah" id="nlUmpan"></div></div>`;
+  [['nlKelas','fKelas'],['nlAbsen','fAbsen'],['nlNama','fNama']].forEach(([a,b])=>{const v=localStorage.getItem('mm7-et-'+b);if(v)w.querySelector('#'+a).value=v});
+  w.querySelector('#nlMulai').onclick=()=>{
+   const kelas=w.querySelector('#nlKelas').value.trim(),absen=parseInt(w.querySelector('#nlAbsen').value),nama=w.querySelector('#nlNama').value.trim();
+   if(!kelas||!absen||absen<1||absen>60||!nama){w.querySelector('#nlUmpan').textContent='Lengkapi kelas, nomor absen (1–60), dan nama.';return}
+   localStorage.setItem('mm7-et-fKelas',kelas);localStorage.setItem('mm7-et-fAbsen',absen);localStorage.setItem('mm7-et-fNama',nama);
+   const p=cfg.pilihan?+w.querySelector('#nlP').value:cfg.p;
+   ses={kelas,absen,nama,p,latihan:false};
+   const lama=localStorage.getItem(kunci());if(lama){ses.done=true;hasil(JSON.parse(lama));return}
+   mulai();
+  };
+ }
+ function mulai(){
+  const R=ses.latihan?Math.random:seedRng(`${ses.kelas.toUpperCase()}|${ses.absen}|${kodeP()}`);
+  w.innerHTML=`<div class="nilai-bar"><span>${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen}${ses.latihan?' · LATIHAN':''}</span><span id="nlProg"></span></div><div id="nlIsi"></div>`;
+  cfg.mulai(R,w.querySelector('#nlIsi'),ses);
+ }
+ function progres(i,n,benar){const e=w&&w.querySelector('#nlProg');if(e)e.textContent=`Soal ${i} dari ${n} · benar ${benar}`}
+ function selesai(dapat,total,rincian){
+  const skor=Math.round(100*dapat/total);const d={skor,rincian:rincian||[],waktu:new Date().toLocaleString('id-ID')};
+  if(!ses.latihan){const s=`${kodeP()}-${pad(ses.absen)}-${skor}`;d.kode=s+'-'+cekSum(s);localStorage.setItem(kunci(),JSON.stringify(d))}
+  ses.done=true;hasil(d);if(cfg.akhir)cfg.akhir();
+ }
+ function hasil(d){
+  const s=d.skor;
+  w.innerHTML=`<div class="nilai-hasil"><div class="kecil">${esc(cfg.judul(ses.p))} · ${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen} · ${esc(d.waktu||'')}${ses.latihan?' · LATIHAN':''}</div>
+  <div class="skor ${s===100?'benar':s>=50?'':'salah'}">${s}</div><div style="font-weight:700">${s===100?'Benar semua':s>=50?'Sebagian benar':'Belum, perlu diulang'}</div>
+  ${d.kode?`<div class="kecil" style="margin-top:.5rem">Kode hasil (tulis di kertas atau tunjukkan ke guru)</div><div class="kode">${d.kode}</div>`:''}
+  <div class="baris" style="justify-content:center;margin-top:.5rem"><button id="nlLatihan">Latihan lagi (tidak dinilai)</button><button id="nlSelesai">Selesai</button></div>
+  ${d.rincian.length?'<div class="nilai-rinci">'+d.rincian.map(x=>`<div>${x}</div>`).join('')+'</div>':''}</div>`;
+  w.querySelector('#nlLatihan').onclick=()=>{ses={...ses,latihan:true,done:false};mulai()};
+  w.querySelector('#nlSelesai').onclick=()=>{if(cfg.akhir)cfg.akhir();form()};
+ }
+ /* kuis berurutan. Tiap soal: {teks (HTML), tipe:'angka'|'pecahan'|'pg'|'dua', jawab, opsi (pg), kunci (teks kunci), sederhana (pecahan harus paling sederhana), cek (fungsi khusus), tampil(el,ok)} */
+ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+ const frac=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+ function bacaPecahan(s){s=String(s).trim().replace(/\u2212/g,'-').replace(/\s+/g,' ');if(!s)return null;
+  let m=s.match(/^(-?)(\d+) (\d+)\/(\d+)$/);if(m){if(+m[4]===0)return null;const f=frac((m[1]?-1:1)*(+m[2]*+m[4]+ +m[3]),+m[4]);f.asli={n:+m[3],d:+m[4]};return f}
+  m=s.match(/^(-?\d+)\/(-?\d+)$/);if(m){if(+m[2]===0)return null;const f=frac(+m[1],+m[2]);f.asli={n:Math.abs(+m[1]),d:Math.abs(+m[2])};return f}
+  const t=normAngka(s);if(/^-?\d+(\.\d+)?$/.test(t)){const dec=(t.split('.')[1]||'').length;const f=frac(Math.round(parseFloat(t)*10**dec),10**dec);f.desimal=true;return f}
+  return null}
+ const normAngka=t=>{t=String(t).trim().replace(/\u2212/g,'-').replace(/\s/g,'').replace(/^[a-z]=(?=-?\d)/i,'').replace(/^(-?)rp\.?/i,'$1').replace(/%$/,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'');return t.replace(',','.')};
+ const bacaAngka=v=>{v=normAngka(v);return v===''||isNaN(+v)?NaN:+v};
+ const tulisAngka=n=>n<0?'\u2212'+String(Math.abs(n)).replace('.',','):String(n).replace('.',',');
+ const tulisPecahan=f=>{const s=f.n<0?'\u2212':'';const n=Math.abs(f.n);return f.d===1?s+n:s+n+'/'+f.d};
+ function kuis(isi,daftar){
+  let i=0,benar=0;const rinci=[];
+  function satu(){
+   const q=daftar[i],tipe=q.tipe||(Array.isArray(q.jawab)?'dua':'angka');progres(i+1,daftar.length,benar);
+   let masuk;
+   if(tipe==='pg')masuk=`<div class="opsi-nl" style="display:grid;gap:.5rem;width:100%">${q.opsi.map((o,k)=>`<button class="nlOp" data-k="${k}" style="text-align:left">${String.fromCharCode(65+k)}. ${o}</button>`).join('')}</div>`;
+   else if(tipe==='dua')masuk=`<input type="text" class="nlIn" aria-label="${q.label?q.label[0]:'jawaban pertama'}" placeholder="${q.label?q.label[0]:''}"> <span>${q.sambung||'dan'}</span> <input type="text" class="nlIn" aria-label="${q.label?q.label[1]:'jawaban kedua'}" placeholder="${q.label?q.label[1]:''}">`;
+   else masuk=`<input type="text" class="nlIn" aria-label="jawaban" placeholder="${q.ph||(tipe==='pecahan'?'mis. 3/4 atau 1 1/2':'jawaban')}" inputmode="${tipe==='angka'?'decimal':'text'}">`;
+   isi.innerHTML=`<div class="nl-soal" style="font-size:1.35rem;font-weight:700;margin:.3rem 0 .7rem;white-space:pre-line">${q.teks}</div>
+   <div class="baris">${masuk}${tipe==='pg'?'':'<button class="primer" id="nlCek">Periksa</button>'}</div>
+   <div class="umpan" id="nlFb" role="status"></div><div id="nlTampil"></div><button class="primer tersembunyi" id="nlNext">${i<daftar.length-1?'Soal berikutnya →':'Lihat nilai'}</button>`;
+   const ins=[...isi.querySelectorAll('.nlIn')];if(ins[0])ins[0].focus();
+   ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else isi.querySelector('#nlCek').click()}});
+   const nilaiSoal=(raw)=>{
+    if(q.cek)return q.cek(raw);
+    if(tipe==='pg')return raw[0]===q.kunci;
+    if(tipe==='pecahan'){const f=bacaPecahan(raw[0]);if(!f)return null;const j=q.jawab;const ok=f.n*j.d===j.n*f.d;if(!ok)return false;if(q.sederhana&&f.asli&&gcd(f.asli.n,f.asli.d)!==1)return 'kurang';return true}
+    const v=raw.map(bacaAngka);if(v.some(isNaN))return null;
+    if(tipe==='dua')return q.urutBebas?((v[0]===q.jawab[0]&&v[1]===q.jawab[1])||(v[0]===q.jawab[1]&&v[1]===q.jawab[0])):(v[0]===q.jawab[0]&&v[1]===q.jawab[1]);
+    return Math.abs(v[0]-q.jawab)<1e-9;
+   };
+   const kunciTeks=()=>q.kunci!=null&&tipe!=='pg'?q.kunci:tipe==='pg'?String.fromCharCode(65+q.kunci)+'. '+q.opsi[q.kunci].replace(/<[^>]+>/g,''):tipe==='pecahan'?tulisPecahan(q.jawab):tipe==='dua'?q.jawab.map(tulisAngka).join(' dan '):tulisAngka(q.jawab);
+   const putus=(raw,teksJawab)=>{
+    let ok=nilaiSoal(raw);const fb=isi.querySelector('#nlFb');
+    if(ok===null){fb.className='umpan salah';fb.textContent=(q.cek&&q.cek.pesan)||q.pesanNull||(tipe==='pecahan'?'Tulis pecahan seperti 3/4, 1 1/2, atau desimal 0,75.':(tipe==='angka'||tipe==='dua')?'Isi jawaban berupa angka.':'Jawabannya belum bisa dibaca'+(q.ph?'. Contoh penulisan: '+q.ph.replace(/^mis\. /,''):'.'));return}
+    if(ok==='kurang'){fb.className='umpan salah';fb.textContent=q.pesanKurang||(q.cek&&q.cek.pesanKurang)||'Nilainya benar, tetapi belum paling sederhana. Sederhanakan dulu, lalu periksa lagi.';return}
+    if(ok)benar++;ins.forEach(x=>x.disabled=true);const c=isi.querySelector('#nlCek');if(c)c.disabled=true;
+    isi.querySelectorAll('.nlOp').forEach(b=>{b.disabled=true;if(+b.dataset.k===q.kunci)b.style.outline='4px solid var(--ok)'});
+    fb.className='umpan '+(ok?'benar':'salah');fb.textContent=ok?'✓ Benar':'✗ Belum tepat. Jawaban: '+kunciTeks();
+    rinci.push(`${ok?'✓':'✗'} ${i+1}. ${q.teks.replace(/<[^>]+>/g,'').replace(/\n/g,' ')} → ${ok?'benar':'jawabanmu '+teksJawab+', kunci '+kunciTeks()}`);
+    if(q.tampil)q.tampil(isi.querySelector('#nlTampil'),ok);
+    progres(i+1,daftar.length,benar);const nx=isi.querySelector('#nlNext');nx.classList.remove('tersembunyi');nx.focus();
+    nx.onclick=()=>{i++;if(i<daftar.length)satu();else selesai(benar,daftar.length,rinci)};
+   };
+   if(tipe==='pg')isi.querySelectorAll('.nlOp').forEach(b=>b.onclick=()=>{b.classList.add('aktif');putus([+b.dataset.k],b.textContent.slice(0,3))});
+   else isi.querySelector('#nlCek').onclick=()=>putus(ins.map(x=>x.value),ins.map(x=>x.value).join(' dan '));
+  }
+  satu();
+ }
+ return{init,progres,selesai,form,kuis,bacaPecahan,frac,gcd,tulisPecahan,aktif:()=>!!(ses&&!ses.done)};
+})();
+</script>
+<script>
+const R3=Ruang;const svg=$('#svg');
+const st={b:'kubus',n:3,yaw:0.6,pitch:0.45,sorot:'',trans:false,label:false,mode:'jelajah',hit:'rusuk',tanda:new Set(),catat:[]};
+let S=null,U=null;
+const NAMA={kubus:'Kubus',balok:'Balok',tabung:'Tabung',kerucut:'Kerucut'};
+function buat(){const n=st.n;S=st.b==='kubus'?R3.kubus(3):st.b==='balok'?R3.balok(4.2,2.6,2.2):st.b==='prisma'?R3.prisma(n,1.8,3.2):st.b==='limas'?R3.limas(n,2,3):st.b==='tabung'?R3.tabung(1.7,3.2,32):R3.kerucut(1.8,3.4,32);
+ U=R3.unsur(S);st.tanda.clear();$('#wadahN').classList.toggle('tersembunyi',!['prisma','limas'].includes(st.b));$('#nO').textContent=n;gambar()}
+const namaBangun=()=>st.b==='prisma'||st.b==='limas'?st.b+' segi'+R3.NAMA_N[st.n]:NAMA[st.b].toLowerCase();
+let proj=null;
+function gambar(){const W=420,H=340,pr=R3.proyektor(st.yaw,st.pitch);const B=R3.bolaBatas([S.V]);const c=pr(B.c),sk=Math.min(W,H)/2/B.r*0.88;
+ const P=p=>{const q=pr(p);return [W/2+(q[0]-c[0])*sk,H/2+(q[1]-c[1])*sk,q[2]]};const VP=S.V.map(P);proj=VP;
+ const depan=S.F.map(f=>R3.normal(f.v.map(i=>pr(S.V[i])))[2]<0);
+ const trans=st.mode==='hitung'?$('#cekTrans2').checked:st.trans;const hit=st.mode==='hitung';
+ const urut=S.F.map((f,i)=>i).sort((a,b)=>{const z=i=>S.F[i].v.reduce((s,v)=>s+VP[v][2],0)/S.F[i].v.length;return z(b)-z(a)});
+ let s='';const warnaSisi=(f,i)=>{if(hit&&st.hit==='sisi'&&tandaSisi(i))return '#5cc28a';if(st.sorot==='sisi'&&!hit)return f.halus?'#f39c6b':['#7fb2f0','#f6c76a','#9ad29a','#f39c9c','#c4a8f0','#f5d28a','#8fd3d6','#f0a8d0','#b9d36a','#a8b8f0'][i%10];return R3.WARNA[f.peran]};
+ urut.forEach(i=>{const f=S.F[i];if(!trans&&!depan[i])return;s+=`<polygon points="${f.v.map(v=>VP[v][0].toFixed(1)+','+VP[v][1].toFixed(1)).join(' ')}" fill="${warnaSisi(f,i)}" fill-opacity="${trans?0.35:0.95}" stroke="${f.halus?warnaSisi(f,i):'none'}" stroke-width="0.8"/>`});
+ // rusuk
+ const rusukWarna=k=>hit&&st.hit==='rusuk'&&st.tanda.has('r'+k)?'#1f9d55':(!hit&&st.sorot==='rusuk')?'#d94848':'#223';
+ U.rusuk.forEach((r,k)=>r.e.forEach(ei=>{const e=S.E[ei],[a,b]=e.f,lihat=depan[a]||depan[b];if(!lihat&&!trans)return;const p=VP[e.a],q=VP[e.b];const tebal=(hit&&st.tanda.has('r'+k))||(!hit&&st.sorot==='rusuk')?5:2.4;
+  s+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${rusukWarna(k)}" stroke-width="${tebal}" stroke-linecap="round"${lihat?'':' stroke-dasharray="6 6" stroke-opacity="0.75"'}/>`}));
+ S.E.forEach(e=>{const [a,b]=e.f;if(S.F[a].halus&&S.F[b].halus&&depan[a]!==depan[b]){const p=VP[e.a],q=VP[e.b];s+=`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="#223" stroke-width="2.4"/>`}});
+ // titik sudut
+ const tampakTitik=i=>S.F.some((f,fi)=>f.v.includes(i)&&depan[fi]);
+ U.titik.forEach(i=>{const lihat=tampakTitik(i);if(!lihat&&!trans)return;const tandai=hit&&st.hit==='titik'&&st.tanda.has('t'+i),sorot=!hit&&st.sorot==='titik';
+  if(tandai||sorot||hit&&st.hit==='titik')s+=`<circle cx="${VP[i][0].toFixed(1)}" cy="${VP[i][1].toFixed(1)}" r="${tandai||sorot?9:6}" fill="${tandai?'#1f9d55':sorot?'#d94848':'#fff'}" stroke="#223" stroke-width="2"${lihat?'':' fill-opacity="0.6"'}/>`});
+ if(U.puncak!=null&&!hit&&st.sorot==='titik'){const p=VP[U.puncak];s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="9" fill="#fff" stroke="#d94848" stroke-width="3"/><text x="${(p[0]+14).toFixed(1)}" y="${(p[1]+6).toFixed(1)}" font-size="17" font-weight="700" fill="#d94848">titik puncak</text>`}
+ // label peran
+ if(st.label&&!hit){const sudah=new Set();urut.slice().reverse().forEach(i=>{const f=S.F[i];if(!depan[i]&&!trans)return;if(f.halus&&sudah.has('selimut'))return;if(f.peran==='sisi tegak'&&sudah.has('sisi tegak'))return;sudah.add(f.peran);
+  const c=f.v.reduce((a,v)=>[a[0]+VP[v][0],a[1]+VP[v][1]],[0,0]).map(x=>x/f.v.length);s+=`<text x="${c[0].toFixed(1)}" y="${(c[1]+6).toFixed(1)}" font-size="18" font-weight="800" text-anchor="middle" fill="#1f2633" stroke="#fff" stroke-width="4" paint-order="stroke">${f.peran}${depan[i]?'':' (belakang)'}</text>`})}
+ svg.innerHTML=s;info()}
+function tandaSisi(i){const f=S.F[i];return st.tanda.has(f.halus?'shalus':'s'+i)}
+function info(){if(st.mode==='hitung'){$('#jml').textContent=st.tanda.size;return}
+ const u=U,lg=$('#legenda');lg.innerHTML=st.sorot==='sisi'?'Setiap sisi diberi warna berbeda.':st.sorot==='rusuk'?'<span><i style="background:#d94848"></i>rusuk</span><span>garis putus-putus = rusuk di belakang (nyalakan transparan)</span>':st.sorot==='titik'?'<span><i style="background:#d94848"></i>titik sudut</span>':'';
+ const lengkung=u.rusuk.filter(r=>r.lengkung).length;
+ $('#infoJ').innerHTML=st.sorot===''?`${namaBangun()[0].toUpperCase()+namaBangun().slice(1)}. Pilih sorotan untuk melihat unsurnya.`:st.sorot==='sisi'?`Banyak sisi: ${u.sisi}${S.F.some(f=>f.halus)?' (termasuk 1 sisi lengkung atau selimut)':''}.`:
+  st.sorot==='rusuk'?`Banyak rusuk: ${u.rusuk.length}${lengkung?' (rusuk lengkung berbentuk lingkaran)':''}.`:`Banyak titik sudut: ${u.titik.length}.${st.b==='tabung'?' Tabung tidak punya titik sudut karena tidak ada rusuk lurus yang bertemu.':st.b==='kerucut'?' Kerucut tidak punya titik sudut; ujungnya disebut titik puncak.':''}`}
+// ---- seret dan ketuk
+let seret=null;
+svg.addEventListener('pointerdown',e=>{seret={x:e.clientX,y:e.clientY,yaw:st.yaw,pitch:st.pitch,gerak:0};svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!seret)return;const dx=e.clientX-seret.x,dy=e.clientY-seret.y;seret.gerak=Math.max(seret.gerak,Math.hypot(dx,dy));if(seret.gerak<6)return;
+ st.yaw=seret.yaw-dx*0.012;st.pitch=Math.max(-1.45,Math.min(1.45,seret.pitch+dy*0.012));gambar()});
+svg.addEventListener('pointerup',e=>{if(seret&&seret.gerak<6&&st.mode==='hitung')ketuk(e);seret=null});
+svg.addEventListener('pointercancel',()=>seret=null);
+function titikSvg(e){const r=svg.getBoundingClientRect();return [(e.clientX-r.left)/r.width*420,(e.clientY-r.top)/r.height*340]}
+function jarakGaris(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;let t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function dalam(p,ps){let c=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const a=ps[i],b=ps[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function ketuk(e){const p=titikSvg(e),VP=proj,pr=R3.proyektor(st.yaw,st.pitch),trans=$('#cekTrans2').checked;const depan=S.F.map(f=>R3.normal(f.v.map(i=>pr(S.V[i])))[2]<0);let id=null;
+ if(st.hit==='rusuk'){let best=24;U.rusuk.forEach((r,k)=>r.e.forEach(ei=>{const ed=S.E[ei];if(!trans&&!(depan[ed.f[0]]||depan[ed.f[1]]))return;const d=jarakGaris(p,VP[ed.a],VP[ed.b]);if(d<best){best=d;id='r'+k}}))}
+ else if(st.hit==='titik'){let best=26;U.titik.forEach(i=>{if(!trans&&!S.F.some((f,fi)=>f.v.includes(i)&&depan[fi]))return;const d=Math.hypot(p[0]-VP[i][0],p[1]-VP[i][1]);if(d<best){best=d;id='t'+i}})}
+ else{let bz=-1e9;S.F.forEach((f,i)=>{if(!depan[i])return;if(dalam(p,f.v.map(v=>VP[v]))){const z=-f.v.reduce((s,v)=>s+VP[v][2],0)/f.v.length;if(z>bz){bz=z;id=f.halus?'shalus':'s'+i}}});
+  if(!id&&trans){S.F.forEach((f,i)=>{if(!id&&dalam(p,f.v.map(v=>VP[v])))id=f.halus?'shalus':'s'+i})}}
+ if(id){st.tanda.has(id)?st.tanda.delete(id):st.tanda.add(id);gambar()}}
+// ---- kontrol
+document.querySelectorAll('#pilihBangun button').forEach(b=>b.onclick=()=>{st.b=b.dataset.b;document.querySelectorAll('#pilihBangun button').forEach(x=>x.classList.toggle('aktif',x===b));buat();$('#umpanU').textContent=''});
+$('#n').oninput=()=>{st.n=+$('#n').value;buat()};
+document.querySelectorAll('#sorot button').forEach(b=>b.onclick=()=>{st.sorot=b.dataset.s;document.querySelectorAll('#sorot button').forEach(x=>x.classList.toggle('aktif',x===b));gambar()});
+document.querySelector('#sorot button').classList.add('aktif');
+$('#cekTrans').onchange=()=>{st.trans=$('#cekTrans').checked;gambar()};$('#cekLabel').onchange=()=>{st.label=$('#cekLabel').checked;gambar()};$('#cekTrans2').onchange=gambar;
+document.querySelectorAll('#apaHitung button').forEach(b=>b.onclick=()=>{st.hit=b.dataset.h;st.tanda.clear();document.querySelectorAll('#apaHitung button').forEach(x=>x.classList.toggle('aktif',x===b));gambar()});
+$('#btnHapus').onclick=()=>{st.tanda.clear();gambar()};
+$('#btnCekU').onclick=()=>{const v=['inS','inR','inT'].map(i=>$('#'+i).value.trim()),u=$('#umpanU');if(v.some(x=>x===''||isNaN(+x))){u.className='umpan salah';u.textContent='Isi ketiga kolom dengan angka.';return}
+ const benar=[U.sisi,U.rusuk.length,U.titik.length],ok=v.map((x,i)=>+x===benar[i]),nm=['sisi','rusuk','titik sudut'];
+ if(ok.every(Boolean)){u.className='umpan benar';u.textContent=`✓ Benar! ${namaBangun()}: ${benar[0]} sisi, ${benar[1]} rusuk, ${benar[2]} titik sudut.`;
+  if(!st.catat.includes(namaBangun())){st.catat.push(namaBangun());$('#tabelU').insertAdjacentHTML('beforeend',`<tr><td>${namaBangun()}</td><td>${benar[0]}</td><td>${benar[1]}</td><td>${benar[2]}</td><td>${S.F.some(f=>f.halus)?'–':benar[0]+benar[2]-benar[1]}</td></tr>`)}}
+ else{u.className='umpan salah';u.textContent='✗ Periksa lagi banyak '+nm.filter((x,i)=>!ok[i]).join(' dan ')+'. Gunakan mode tanda di atas untuk menghitung satu per satu.'}};
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;st.mode=m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));
+ ['jelajah','hitung','nilai'].forEach(x=>$('#p-'+x).classList.toggle('tersembunyi',x!==m));$('#p-bangun').classList.toggle('tersembunyi',m==='nilai');st.tanda.clear();gambar()});
+buat();
+// ---------- Mode Nilai
+Nilai.init({wadah:'#wadahNilai',unit:7,p:1,kodeMedia:'R',judul:()=>'P1 · Unsur-unsur bangun ruang',
+ ket:'10 soal tentang prisma, limas, tabung, dan kerucut. Gambar bangun berbeda untuk tiap murid dan setiap soal hanya bisa dijawab sekali.',
+ mulai:(R,isi)=>{const r=(a,b)=>a+Math.floor(R()*(b-a+1));const d=[];
+  const kocok=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const pg=(teks,benar,salah)=>{const o=kocok([benar,...[...new Set(salah)].filter(s=>s!==benar)].slice(0,4));return{tipe:'pg',teks,opsi:o,kunci:o.indexOf(benar)}};
+  const N=R3.NAMA_N;
+  // 1-2 menamai bangun dari gambar
+  const jenisGbr=kocok(['prisma','limas','tabung','kerucut','balok']).slice(0,2);
+  jenisGbr.forEach(j=>{const n=r(3,6);const B=j==='prisma'?R3.prisma(n,1.6,3):j==='limas'?R3.limas(n,1.8,3):j==='tabung'?R3.tabung(1.5,3,28):j==='kerucut'?R3.kerucut(1.6,3.2,28):R3.balok(4,2.4,2);
+   const benar=j==='balok'?'balok':j==='prisma'||j==='limas'?j+' segi'+N[n]:j;const lain=j==='prisma'?['limas segi'+N[n],'prisma segi'+N[n===6?5:n+1],'tabung']:j==='limas'?['prisma segi'+N[n],'limas segi'+N[n===6?5:n+1],'kerucut']:j==='tabung'?['kerucut','prisma segi'+N[n],'limas segi'+N[n]]:j==='kerucut'?['tabung','limas segi'+N[n],'prisma segi'+N[n]]:['kubus','prisma segitiga','limas segi empat'];
+   d.push({...pg('Nama bangun ruang ini adalah …',benar,lain),teks:'Nama bangun ruang ini adalah …'+R3.svgBangun(B,{yaw:0.5+R()*0.5,pitch:0.35+R()*0.2,label:'gambar bangun ruang',maks:260})})});
+  // 3-6 menghitung unsur
+  {const n=r(5,8);d.push({teks:`Berapa banyak rusuk prisma segi${N[n]}?`,jawab:3*n})}
+  {const n=r(4,8);d.push({teks:`Berapa banyak titik sudut limas segi${N[n]}?`,jawab:n+1})}
+  {const n=r(4,8);d.push({teks:`Berapa banyak sisi prisma segi${N[n]}?`,jawab:n+2})}
+  {const n=r(5,8);d.push({teks:`Berapa banyak rusuk limas segi${N[n]}?`,jawab:2*n})}
+  // 7-9 sifat
+  d.push(r(0,1)?pg('Bangun ruang yang mempunyai 3 sisi, 2 rusuk lengkung, dan tidak mempunyai titik sudut adalah …','tabung',['kerucut','prisma segitiga','limas segitiga']):pg('Bangun ruang yang mempunyai 2 sisi (alas lingkaran dan selimut), 1 rusuk lengkung, dan 1 titik puncak adalah …','kerucut',['tabung','limas segitiga','prisma segitiga']));
+  d.push(r(0,1)?pg('Sisi-sisi tegak sebuah limas selalu berbentuk …','segitiga',['persegi panjang','persegi','lingkaran']):pg('Sisi-sisi tegak sebuah prisma tegak selalu berbentuk …','persegi panjang',['segitiga','trapesium','lingkaran']));
+  {const n=r(4,7),pri=r(0,1)===1;const S_=pri?n+2:n+1,R_=pri?3*n:2*n,T_=pri?2*n:n+1;d.push(pg(`Sebuah bangun ruang mempunyai ${S_} sisi, ${R_} rusuk, dan ${T_} titik sudut. Bangun itu adalah …`,(pri?'prisma':'limas')+' segi'+N[n],[(pri?'limas':'prisma')+' segi'+N[n],(pri?'prisma':'limas')+' segi'+N[n+1],(pri?'limas':'prisma')+' segi'+N[n+1]]))}
+  // 10 hubungan S + T − R
+  {const n=r(5,8),pri=r(0,1)===1;const S_=pri?n+2:n+1,T_=pri?2*n:n+1;d.push({teks:`Sebuah ${pri?'prisma':'limas'} mempunyai ${S_} sisi dan ${T_} titik sudut. Gunakan hubungan S + T − R = 2. Berapa banyak rusuknya?`,jawab:S_+T_-2})}
+  Nilai.kuis(isi,d)}});
+</script>
+</body>
+</html>

@@ -103,7 +103,7 @@ th.nm{z-index:3;background:#f1f4fa}
 </section>
 
 <section id="t-kolom" class="panel tersembunyi">
-<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option><option value="5">Unit 5 · Persamaan dan Pertidaksamaan</option><option value="6">Unit 6 · Garis dan Sudut</option></select></label><button id="btnPreset">Muat</button></div>
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option><option value="5">Unit 5 · Persamaan dan Pertidaksamaan</option><option value="6">Unit 6 · Garis dan Sudut</option><option value="7">Unit 7 · Jaring-jaring Bangun Ruang</option></select></label><button id="btnPreset">Muat</button></div>
 <div id="daftarKolom"></div>
 <h3 style="margin-bottom:.3rem">Tambah kolom</h3>
 <div class="baris">
@@ -207,6 +207,14 @@ const PRESET={
   ['U6 P6 Nilai: sifat segitiga dan segi empat','7.27','skor',100,'U6P6'],
   ['U6 P7 Berburu sudut di sekolah (rubrik 4 kriteria)','7.23–7.26','skor',16],
   ['U6 P8 Tes sumatif','7.23–7.27','skor',100,'U6P8']
+ ],
+ '7':[
+  ['U7 P1 Nilai: unsur bangun ruang','7.28','skor',100,'U7P1'],
+  ['U7 P2 Nilai: jaring-jaring bangun ruang','7.29','skor',100,'U7P2'],
+  ['U7 P3 Nilai: jaring-jaring berukuran','7.29','skor',100,'U7P3'],
+  ['U7 P4 Nilai: bisa dilipat atau tidak','7.30','skor',100,'U7P4'],
+  ['U7 P5 Nilai: memeriksa rancangan kemasan','7.28–7.30','skor',100,'U7P5'],
+  ['U7 P5–6 Kemasan UMKM (rubrik 4 kriteria)','7.28–7.30','skor',16]
  ]};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
 const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
