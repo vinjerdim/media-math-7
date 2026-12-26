@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemilah Pertanyaan Statistik</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.nilai-form{display:grid;gap:.55rem;max-width:420px}
+.nilai-form label{display:grid;gap:.2rem;font-weight:600}
+.nilai-form input,.nilai-form select{width:100%}
+.nilai-bar{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted);font-weight:700;margin-bottom:.5rem}
+.nilai-hasil{text-align:center}
+.nilai-hasil .skor{font-size:3.6rem;font-weight:800;line-height:1}
+.nilai-hasil .kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(1.15rem,6.2vw,1.8rem);white-space:nowrap;font-weight:800;letter-spacing:.05em;background:#fffbea;border:2px dashed var(--pos);border-radius:12px;padding:.35rem .8rem;display:inline-block;margin:.4rem 0}
+.nilai-rinci{text-align:left;font-size:.95rem;margin-top:.6rem;max-height:40vh;overflow:auto}
+.nilai-rinci div{padding:.2rem 0;border-bottom:1px solid var(--line)}
+.tab-nilai{border-color:var(--ok)!important;color:var(--ok)}
+.tab-nilai.aktif{background:var(--ok)!important;color:#fff!important}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-size:.92em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr>span:last-child{padding:0 .15em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opsi-nl button.aktif{background:var(--acc);border-color:var(--acc);color:#fff}
+.info{font-size:1.05rem;font-weight:700;margin:.4rem 0;line-height:1.6}
+.kotak2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0}
+.kotak2 button{min-height:84px;font-size:1.05rem;border-style:dashed}
+.kotak2 button.siap{border-style:solid;background:#eef4ff}
+.kotak2 .isi{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:.2rem}
+.kartu-p{display:flex;flex-wrap:wrap;gap:.5rem}
+.kartu-p button{text-align:left;font-weight:600;border-width:2px;max-width:100%}
+.kartu-p button.pilih{background:var(--ink);color:#fff}
+.kartu-p button.ok{border-color:var(--ok);background:#ecf8f0;color:var(--ink)}
+.rencana{background:#f4f7fd;border-radius:12px;padding:.7rem .9rem;line-height:1.6;margin:.4rem 0}
+.isian{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.5rem;margin-top:.5rem}
+.isian label{display:flex;flex-direction:column;font-size:.85rem;font-weight:700;color:var(--muted);gap:.2rem}
+.isian select{min-height:48px;font-size:1rem;padding:0 .4rem;border:2px solid var(--line);border-radius:10px;width:100%;background:#fff}
+.kisi{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:360px;margin:.5rem auto}
+.kisi i{aspect-ratio:1;border-radius:4px;background:#cfd8e6;display:block;transition:transform .2s}
+.kisi i.m{background:#e05a5a}.kisi i.amb{outline:3px solid #1f2633;transform:scale(.82)}
+input[type=range]{width:100%;height:44px}
+table.hasil{border-collapse:collapse;width:100%;font-size:.95rem;margin-top:.5rem}
+table.hasil th,table.hasil td{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 8</a>
+<h1>Pemilah Pertanyaan Statistik</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode" role="tablist">
+<button data-m="tanya" class="aktif">Pertanyaan</button>
+<button data-m="sampel">Sampel</button>
+<button data-m="simulasi">Simulasi</button>
+<button data-m="nilai" class="tab-nilai">Mode Nilai</button>
+</div>
+
+<section id="p-tanya" class="panel">
+<div class="info" id="infoT"></div>
+<div class="kotak2"><button id="kStat" data-k="1">Pertanyaan statistik<span class="isi" id="isiStat">0 kartu</span></button><button id="kBukan" data-k="0">Bukan pertanyaan statistik<span class="isi" id="isiBukan">0 kartu</span></button></div>
+<div class="umpan" id="umpanT" role="status"></div>
+<div class="kartu-p" id="kartuT"></div>
+<div class="baris" style="margin-top:.6rem"><button id="btnUlangT">Ulangi dengan urutan baru</button></div>
+<p class="kecil">Ketuk sebuah kartu, lalu ketuk kotak tujuannya. Uji kuncinya: apakah jawabannya bisa berbeda-beda dan perlu dikumpulkan dari banyak orang atau banyak kejadian?</p>
+</section>
+
+<section id="p-sampel" class="panel tersembunyi">
+<div class="info" id="judulS"></div>
+<div class="rencana" id="rencanaS"></div>
+<div class="isian">
+<label>Populasinya adalah<select id="sPop"></select></label>
+<label>Sampelnya adalah<select id="sSam"></select></label>
+<label>Apakah sampel itu mewakili?<select id="sWakil"></select></label>
+</div>
+<div class="baris" style="margin-top:.5rem"><button class="primer" id="btnCekS">Periksa</button><button id="btnLanjutS">Rencana berikutnya</button></div>
+<div class="umpan" id="umpanS" role="status"></div>
+</section>
+
+<section id="p-simulasi" class="panel tersembunyi">
+<p>Kotak berisi 100 kartu. Kartu merah tidak tersebar acak: semuanya ada di bagian bawah, seperti siswa yang duduk di belakang atau datang paling akhir.</p>
+<label class="kecil" style="display:block">Persentase kartu merah di populasi: <b id="pO">30%</b><input type="range" id="pMerah" min="10" max="60" step="5" value="30" aria-label="persentase kartu merah"></label>
+<div class="kisi" id="kisi" aria-label="100 kartu"></div>
+<div class="baris"><button class="primer" id="btnAtas">Ambil 10 dari atas</button><button class="primer" id="btnAcak">Ambil 10 acak</button><button id="btnHapusH">Hapus riwayat</button></div>
+<div class="info" id="infoSim" role="status"></div>
+<table class="hasil" id="tabelSim"><tr><th>Percobaan</th><th>Cara</th><th>Merah di sampel</th><th>Selisih dengan populasi</th></tr></table>
+</section>
+
+<section id="p-nilai" class="panel tersembunyi"><div id="wadahNilai"></div></section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+</script>
+<script>
+/* Modul Mode Nilai: identitas murid, soal acak per murid, nilai 0-100 dan kode hasil */
+const Nilai=(()=>{
+ const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+ const pad=n=>String(n).padStart(2,'0');
+ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let cfg=null,ses=null,w=null;
+ const kodeP=()=>`U${cfg.unit}P${ses.p}${cfg.kodeMedia}`;
+ const kunci=()=>`mm7-nilai-${kodeP()}-${ses.kelas.toUpperCase()}-${ses.absen}`;
+ function init(c){cfg=c;w=document.querySelector(c.wadah);form()}
+ function form(){
+  ses=null;
+  const pil=cfg.pilihan?`<label>Bagian <select id="nlP">${cfg.pilihan.map(([p,t])=>`<option value="${p}">${esc(t)}</option>`).join('')}</select></label>`:'';
+  w.innerHTML=`<div class="nilai-form"><b>Mode Nilai</b><div class="kecil">${cfg.ket}</div>${pil}
+  <label>Kelas <input type="text" id="nlKelas" placeholder="mis. 7A" autocomplete="off"></label>
+  <label>Nomor absen <input type="number" id="nlAbsen" min="1" max="60"></label>
+  <label>Nama <input type="text" id="nlNama" autocomplete="off"></label>
+  <button class="primer" id="nlMulai">Mulai</button><div class="umpan salah" id="nlUmpan"></div></div>`;
+  [['nlKelas','fKelas'],['nlAbsen','fAbsen'],['nlNama','fNama']].forEach(([a,b])=>{const v=localStorage.getItem('mm7-et-'+b);if(v)w.querySelector('#'+a).value=v});
+  w.querySelector('#nlMulai').onclick=()=>{
+   const kelas=w.querySelector('#nlKelas').value.trim(),absen=parseInt(w.querySelector('#nlAbsen').value),nama=w.querySelector('#nlNama').value.trim();
+   if(!kelas||!absen||absen<1||absen>60||!nama){w.querySelector('#nlUmpan').textContent='Lengkapi kelas, nomor absen (1–60), dan nama.';return}
+   localStorage.setItem('mm7-et-fKelas',kelas);localStorage.setItem('mm7-et-fAbsen',absen);localStorage.setItem('mm7-et-fNama',nama);
+   const p=cfg.pilihan?+w.querySelector('#nlP').value:cfg.p;
+   ses={kelas,absen,nama,p,latihan:false};
+   const lama=localStorage.getItem(kunci());if(lama){ses.done=true;hasil(JSON.parse(lama));return}
+   mulai();
+  };
+ }
+ function mulai(){
+  const R=ses.latihan?Math.random:seedRng(`${ses.kelas.toUpperCase()}|${ses.absen}|${kodeP()}`);
+  w.innerHTML=`<div class="nilai-bar"><span>${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen}${ses.latihan?' · LATIHAN':''}</span><span id="nlProg"></span></div><div id="nlIsi"></div>`;
+  cfg.mulai(R,w.querySelector('#nlIsi'),ses);
+ }
+ function progres(i,n,benar){const e=w&&w.querySelector('#nlProg');if(e)e.textContent=`Soal ${i} dari ${n} · benar ${benar}`}
+ function selesai(dapat,total,rincian){
+  const skor=Math.round(100*dapat/total);const d={skor,rincian:rincian||[],waktu:new Date().toLocaleString('id-ID')};
+  if(!ses.latihan){const s=`${kodeP()}-${pad(ses.absen)}-${skor}`;d.kode=s+'-'+cekSum(s);localStorage.setItem(kunci(),JSON.stringify(d))}
+  ses.done=true;hasil(d);if(cfg.akhir)cfg.akhir();
+ }
+ function hasil(d){
+  const s=d.skor;
+  w.innerHTML=`<div class="nilai-hasil"><div class="kecil">${esc(cfg.judul(ses.p))} · ${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen} · ${esc(d.waktu||'')}${ses.latihan?' · LATIHAN':''}</div>
+  <div class="skor ${s===100?'benar':s>=50?'':'salah'}">${s}</div><div style="font-weight:700">${s===100?'Benar semua':s>=50?'Sebagian benar':'Belum, perlu diulang'}</div>
+  ${d.kode?`<div class="kecil" style="margin-top:.5rem">Kode hasil (tulis di kertas atau tunjukkan ke guru)</div><div class="kode">${d.kode}</div>`:''}
+  <div class="baris" style="justify-content:center;margin-top:.5rem"><button id="nlLatihan">Latihan lagi (tidak dinilai)</button><button id="nlSelesai">Selesai</button></div>
+  ${d.rincian.length?'<div class="nilai-rinci">'+d.rincian.map(x=>`<div>${x}</div>`).join('')+'</div>':''}</div>`;
+  w.querySelector('#nlLatihan').onclick=()=>{ses={...ses,latihan:true,done:false};mulai()};
+  w.querySelector('#nlSelesai').onclick=()=>{if(cfg.akhir)cfg.akhir();form()};
+ }
+ /* kuis berurutan. Tiap soal: {teks (HTML), tipe:'angka'|'pecahan'|'pg'|'dua', jawab, opsi (pg), kunci (teks kunci), sederhana (pecahan harus paling sederhana), cek (fungsi khusus), tampil(el,ok)} */
+ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+ const frac=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+ function bacaPecahan(s){s=String(s).trim().replace(/\u2212/g,'-').replace(/\s+/g,' ');if(!s)return null;
+  let m=s.match(/^(-?)(\d+) (\d+)\/(\d+)$/);if(m){if(+m[4]===0)return null;const f=frac((m[1]?-1:1)*(+m[2]*+m[4]+ +m[3]),+m[4]);f.asli={n:+m[3],d:+m[4]};return f}
+  m=s.match(/^(-?\d+)\/(-?\d+)$/);if(m){if(+m[2]===0)return null;const f=frac(+m[1],+m[2]);f.asli={n:Math.abs(+m[1]),d:Math.abs(+m[2])};return f}
+  const t=normAngka(s);if(/^-?\d+(\.\d+)?$/.test(t)){const dec=(t.split('.')[1]||'').length;const f=frac(Math.round(parseFloat(t)*10**dec),10**dec);f.desimal=true;return f}
+  return null}
+ const normAngka=t=>{t=String(t).trim().replace(/\u2212/g,'-').replace(/\s/g,'').replace(/^[a-z]=(?=-?\d)/i,'').replace(/^(-?)rp\.?/i,'$1').replace(/%$/,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'');return t.replace(',','.')};
+ const bacaAngka=v=>{v=normAngka(v);return v===''||isNaN(+v)?NaN:+v};
+ const tulisAngka=n=>n<0?'\u2212'+String(Math.abs(n)).replace('.',','):String(n).replace('.',',');
+ const tulisPecahan=f=>{const s=f.n<0?'\u2212':'';const n=Math.abs(f.n);return f.d===1?s+n:s+n+'/'+f.d};
+ function kuis(isi,daftar){
+  let i=0,benar=0;const rinci=[];
+  function satu(){
+   const q=daftar[i],tipe=q.tipe||(Array.isArray(q.jawab)?'dua':'angka');progres(i+1,daftar.length,benar);
+   let masuk;
+   if(tipe==='pg')masuk=`<div class="opsi-nl" style="display:grid;gap:.5rem;width:100%">${q.opsi.map((o,k)=>`<button class="nlOp" data-k="${k}" style="text-align:left">${String.fromCharCode(65+k)}. ${o}</button>`).join('')}</div>`;
+   else if(tipe==='dua')masuk=`<input type="text" class="nlIn" aria-label="${q.label?q.label[0]:'jawaban pertama'}" placeholder="${q.label?q.label[0]:''}"> <span>${q.sambung||'dan'}</span> <input type="text" class="nlIn" aria-label="${q.label?q.label[1]:'jawaban kedua'}" placeholder="${q.label?q.label[1]:''}">`;
+   else masuk=`<input type="text" class="nlIn" aria-label="jawaban" placeholder="${q.ph||(tipe==='pecahan'?'mis. 3/4 atau 1 1/2':'jawaban')}" inputmode="${tipe==='angka'?'decimal':'text'}">`;
+   isi.innerHTML=`<div class="nl-soal" style="font-size:1.35rem;font-weight:700;margin:.3rem 0 .7rem;white-space:pre-line">${q.teks}</div>
+   <div class="baris">${masuk}${tipe==='pg'?'':'<button class="primer" id="nlCek">Periksa</button>'}</div>
+   <div class="umpan" id="nlFb" role="status"></div><div id="nlTampil"></div><button class="primer tersembunyi" id="nlNext">${i<daftar.length-1?'Soal berikutnya →':'Lihat nilai'}</button>`;
+   const ins=[...isi.querySelectorAll('.nlIn')];if(ins[0])ins[0].focus();
+   ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else isi.querySelector('#nlCek').click()}});
+   const nilaiSoal=(raw)=>{
+    if(q.cek)return q.cek(raw);
+    if(tipe==='pg')return raw[0]===q.kunci;
+    if(tipe==='pecahan'){const f=bacaPecahan(raw[0]);if(!f)return null;const j=q.jawab;const ok=f.n*j.d===j.n*f.d;if(!ok)return false;if(q.sederhana&&f.asli&&gcd(f.asli.n,f.asli.d)!==1)return 'kurang';return true}
+    const v=raw.map(bacaAngka);if(v.some(isNaN))return null;
+    if(tipe==='dua')return q.urutBebas?((v[0]===q.jawab[0]&&v[1]===q.jawab[1])||(v[0]===q.jawab[1]&&v[1]===q.jawab[0])):(v[0]===q.jawab[0]&&v[1]===q.jawab[1]);
+    return Math.abs(v[0]-q.jawab)<1e-9;
+   };
+   const kunciTeks=()=>q.kunci!=null&&tipe!=='pg'?q.kunci:tipe==='pg'?String.fromCharCode(65+q.kunci)+'. '+q.opsi[q.kunci].replace(/<[^>]+>/g,''):tipe==='pecahan'?tulisPecahan(q.jawab):tipe==='dua'?q.jawab.map(tulisAngka).join(' dan '):tulisAngka(q.jawab);
+   const putus=(raw,teksJawab)=>{
+    let ok=nilaiSoal(raw);const fb=isi.querySelector('#nlFb');
+    if(ok===null){fb.className='umpan salah';fb.textContent=(q.cek&&q.cek.pesan)||q.pesanNull||(tipe==='pecahan'?'Tulis pecahan seperti 3/4, 1 1/2, atau desimal 0,75.':(tipe==='angka'||tipe==='dua')?'Isi jawaban berupa angka.':'Jawabannya belum bisa dibaca'+(q.ph?'. Contoh penulisan: '+q.ph.replace(/^mis\. /,''):'.'));return}
+    if(ok==='kurang'){fb.className='umpan salah';fb.textContent=q.pesanKurang||(q.cek&&q.cek.pesanKurang)||'Nilainya benar, tetapi belum paling sederhana. Sederhanakan dulu, lalu periksa lagi.';return}
+    if(ok)benar++;ins.forEach(x=>x.disabled=true);const c=isi.querySelector('#nlCek');if(c)c.disabled=true;
+    isi.querySelectorAll('.nlOp').forEach(b=>{b.disabled=true;if(+b.dataset.k===q.kunci)b.style.outline='4px solid var(--ok)'});
+    fb.className='umpan '+(ok?'benar':'salah');fb.textContent=ok?'✓ Benar':'✗ Belum tepat. Jawaban: '+kunciTeks();
+    rinci.push(`${ok?'✓':'✗'} ${i+1}. ${q.teks.replace(/<[^>]+>/g,'').replace(/\n/g,' ')} → ${ok?'benar':'jawabanmu '+teksJawab+', kunci '+kunciTeks()}`);
+    if(q.tampil)q.tampil(isi.querySelector('#nlTampil'),ok);
+    progres(i+1,daftar.length,benar);const nx=isi.querySelector('#nlNext');nx.classList.remove('tersembunyi');nx.focus();
+    nx.onclick=()=>{i++;if(i<daftar.length)satu();else selesai(benar,daftar.length,rinci)};
+   };
+   if(tipe==='pg')isi.querySelectorAll('.nlOp').forEach(b=>b.onclick=()=>{b.classList.add('aktif');putus([+b.dataset.k],b.textContent.slice(0,3))});
+   else isi.querySelector('#nlCek').onclick=()=>putus(ins.map(x=>x.value),ins.map(x=>x.value).join(' dan '));
+  }
+  satu();
+ }
+ return{init,progres,selesai,form,kuis,bacaPecahan,frac,gcd,tulisPecahan,aktif:()=>!!(ses&&!ses.done)};
+})();
+</script>
+<script>
+const KARTU=[['Berapa tinggi badanku?',0,'Hanya ada satu jawaban, tidak perlu mengumpulkan data dari banyak orang.'],['Berapa tinggi badan siswa kelas 7?',1,'Tinggi badan siswa berbeda-beda, jadi perlu data dari banyak siswa.'],
+ ['Pukul berapa bel masuk sekolah berbunyi?',0,'Jawabannya satu dan pasti.'],['Pukul berapa siswa kelas 7 biasanya tiba di sekolah?',1,'Waktu tiba berbeda-beda untuk tiap siswa.'],
+ ['Apa warna seragam hari Senin?',0,'Satu jawaban pasti dari aturan sekolah.'],['Apa jajanan kantin yang paling disukai siswa?',1,'Siswa punya jawaban berbeda; perlu survei.'],
+ ['Berapa banyak siswa di kelasku hari ini?',0,'Satu bilangan yang bisa dihitung langsung sekali.'],['Berapa lama siswa kelas 7 tidur setiap malam?',1,'Lama tidur berbeda-beda; perlu data dari banyak siswa.'],
+ ['Berapa harga satu buku tulis di koperasi?',0,'Harga satu barang adalah satu jawaban pasti.'],['Berapa uang saku harian siswa kelas 7?',1,'Uang saku berbeda-beda tiap siswa.'],
+ ['Siapa nama kepala sekolah kita?',0,'Satu jawaban pasti.'],['Olahraga apa yang paling diminati siswa SMP kita?',1,'Minat siswa berbeda-beda; perlu data.'],
+ ['Berapa suhu di kelasku sekarang?',0,'Satu pengukuran, satu jawaban.'],['Berapa suhu siang hari di kota kita selama bulan Juli?',1,'Suhu berbeda tiap hari; perlu banyak data pengukuran.'],
+ ['Kendaraan apa yang dipakai guru matematika ke sekolah?',0,'Satu orang, satu jawaban.'],['Kendaraan apa yang paling banyak dipakai siswa ke sekolah?',1,'Tiap siswa bisa berbeda; perlu survei.']];
+let T={kartu:[],pilih:null};
+function acakUrut(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mulaiT(){T={kartu:acakUrut(KARTU).map(k=>({t:k[0],s:k[1],al:k[2],taruh:null,salah:0})),pilih:null};$('#umpanT').textContent='';gambarT()}
+function gambarT(){const sisa=T.kartu.filter(k=>k.taruh==null);$('#kartuT').innerHTML=T.kartu.map((k,i)=>k.taruh!=null?'':`<button data-i="${i}" class="${T.pilih===i?'pilih':''}">${k.t}</button>`).join('');
+ $('#kartuT').querySelectorAll('button').forEach(b=>b.onclick=()=>{T.pilih=+b.dataset.i;gambarT()});
+ const nS=T.kartu.filter(k=>k.taruh===1).length,nB=T.kartu.filter(k=>k.taruh===0).length;$('#isiStat').textContent=nS+' kartu';$('#isiBukan').textContent=nB+' kartu';
+ ['kStat','kBukan'].forEach(id=>$('#'+id).classList.toggle('siap',T.pilih!=null));
+ const salah=T.kartu.reduce((s,k)=>s+k.salah,0);$('#infoT').textContent=sisa.length?`${16-sisa.length} dari 16 kartu sudah dipilah.${T.pilih!=null?' Sekarang ketuk kotak tujuannya.':''}`:`Selesai! 16 kartu dipilah dengan ${salah} kali salah taruh.`}
+['kStat','kBukan'].forEach(id=>$('#'+id).onclick=()=>{if(T.pilih==null){$('#umpanT').className='umpan';$('#umpanT').textContent='Ketuk sebuah kartu dulu.';return}const k=T.kartu[T.pilih],tuj=+$('#'+id).dataset.k,u=$('#umpanT');
+ if(tuj===k.s){k.taruh=tuj;u.className='umpan benar';u.textContent='✓ '+k.al}else{k.salah++;u.className='umpan salah';u.textContent='✗ Belum tepat. Apakah jawabannya bisa berbeda-beda? '+(k.salah>1?k.al:'Coba lagi.')}T.pilih=null;gambarT()});
+$('#btnUlangT').onclick=mulaiT;mulaiT();
+// ---------- sampel
+const RENCANA=[
+ {r:'OSIS ingin mengetahui jajanan favorit seluruh siswa SMP (12 kelas). Mereka menanyai 5 siswa dari setiap kelas yang dipilih secara acak.',pop:'seluruh siswa SMP',sam:'60 siswa, 5 dari tiap kelas',w:'ya',al:'Ya, karena diambil dari semua kelas secara acak.',opsiPop:['seluruh siswa SMP','5 siswa dari setiap kelas','pengurus OSIS'],opsiSam:['60 siswa, 5 dari tiap kelas','seluruh siswa SMP','12 kelas']},
+ {r:'Budi ingin tahu olahraga yang paling diminati siswa kelas 7. Ia hanya bertanya kepada teman-teman tim sepak bolanya.',pop:'seluruh siswa kelas 7',sam:'teman-teman tim sepak bola Budi',w:'tidak',al:'Tidak, karena anggota tim sepak bola tentu menyukai sepak bola, jadi hasilnya condong.',opsiPop:['seluruh siswa kelas 7','teman-teman tim sepak bola Budi','seluruh siswa SMP'],opsiSam:['teman-teman tim sepak bola Budi','seluruh siswa kelas 7','semua tim olahraga']},
+ {r:'Guru ingin tahu lama tidur siswa kelas 7 (4 kelas, 128 siswa). Ia menanyai 8 siswa dari tiap kelas dengan mengundi nomor absen.',pop:'128 siswa kelas 7',sam:'32 siswa hasil undian nomor absen',w:'ya',al:'Ya, karena tiap kelas terwakili dan siswa dipilih dengan undian.',opsiPop:['128 siswa kelas 7','32 siswa hasil undian nomor absen','4 kelas 7'],opsiSam:['32 siswa hasil undian nomor absen','128 siswa kelas 7','8 kelas']},
+ {r:'Koperasi ingin tahu berapa uang saku siswa per hari. Petugas bertanya kepada 20 siswa pertama yang antre di kantin saat istirahat.',pop:'seluruh siswa sekolah',sam:'20 siswa pertama di antrean kantin',w:'tidak',al:'Tidak, karena siswa yang antre di kantin cenderung membawa uang saku, siswa yang membawa bekal tidak terwakili.',opsiPop:['seluruh siswa sekolah','20 siswa pertama di antrean kantin','petugas koperasi'],opsiSam:['20 siswa pertama di antrean kantin','seluruh siswa sekolah','semua siswa yang membawa bekal']},
+ {r:'Kepala sekolah ingin tahu moda transportasi siswa. Survei dilakukan pukul 06.15 di gerbang sekolah kepada semua siswa yang datang sampai pukul 06.30.',pop:'seluruh siswa sekolah',sam:'siswa yang tiba antara pukul 06.15 dan 06.30',w:'tidak',al:'Tidak, karena siswa yang datang paling awal mungkin diantar mobil atau tinggal dekat; yang naik angkot dan datang lebih siang tidak terwakili.',opsiPop:['seluruh siswa sekolah','siswa yang tiba antara pukul 06.15 dan 06.30','satpam sekolah'],opsiSam:['siswa yang tiba antara pukul 06.15 dan 06.30','seluruh siswa sekolah','semua pengendara mobil']},
+ {r:'Perpustakaan ingin tahu genre buku yang disukai siswa kelas 8. Pustakawan membagikan angket kepada 6 siswa dari tiap kelas 8 yang dipilih dengan undian.',pop:'seluruh siswa kelas 8',sam:'siswa kelas 8 hasil undian, 6 per kelas',w:'ya',al:'Ya, karena semua kelas 8 terwakili dan dipilih dengan undian.',opsiPop:['seluruh siswa kelas 8','siswa kelas 8 hasil undian, 6 per kelas','pengunjung perpustakaan'],opsiSam:['siswa kelas 8 hasil undian, 6 per kelas','seluruh siswa kelas 8','pustakawan']},
+ {r:'Seorang siswa ingin tahu pendapat warga sekolah tentang jam masuk yang lebih pagi. Ia hanya menanyai guru-guru di ruang guru.',pop:'seluruh warga sekolah (siswa, guru, staf)',sam:'guru-guru di ruang guru',w:'tidak',al:'Tidak, karena siswa dan staf tidak ditanya padahal mereka bagian terbesar warga sekolah.',opsiPop:['seluruh warga sekolah (siswa, guru, staf)','guru-guru di ruang guru','siswa kelas 7'],opsiSam:['guru-guru di ruang guru','seluruh warga sekolah (siswa, guru, staf)','kepala sekolah']},
+ {r:'Tim UKS ingin tahu apakah siswa sarapan sebelum sekolah. Mereka menanyai 4 siswa dari setiap kelas, dipilih acak dengan aplikasi undian.',pop:'seluruh siswa sekolah',sam:'4 siswa acak dari setiap kelas',w:'ya',al:'Ya, karena setiap kelas terwakili dan pemilihannya acak.',opsiPop:['seluruh siswa sekolah','4 siswa acak dari setiap kelas','tim UKS'],opsiSam:['4 siswa acak dari setiap kelas','seluruh siswa sekolah','siswa yang sakit']}];
+let S={i:0};
+const isiPilihan=(el,opsi)=>{el.innerHTML='<option value="">— pilih —</option>'+acakUrut(opsi).map(o=>`<option>${o}</option>`).join('')};
+function tampilS(){const r=RENCANA[S.i];$('#judulS').textContent=`Rencana survei ${S.i+1} dari ${RENCANA.length}`;$('#rencanaS').textContent=r.r;isiPilihan($('#sPop'),r.opsiPop);isiPilihan($('#sSam'),r.opsiSam);
+ const wakil=acakUrut(RENCANA.map(x=>x.al)).filter(a=>a!==r.al).slice(0,2);isiPilihan($('#sWakil'),[r.al,...wakil]);$('#umpanS').textContent=''}
+$('#btnCekS').onclick=()=>{const r=RENCANA[S.i],u=$('#umpanS');const v=[$('#sPop').value,$('#sSam').value,$('#sWakil').value];if(v.some(x=>!x)){u.className='umpan salah';u.textContent='Pilih ketiga jawaban dulu.';return}
+ const ok=[v[0]===r.pop,v[1]===r.sam,v[2]===r.al];u.className='umpan '+(ok.every(Boolean)?'benar':'salah');
+ u.textContent=ok.every(Boolean)?'✓ Benar semua! '+r.al:'✗ '+[ok[0]?'':'Populasi = seluruh kelompok yang ingin diketahui.',ok[1]?'':'Sampel = bagian populasi yang benar-benar ditanya.',ok[2]?'':'Periksa lagi: apakah semua bagian populasi punya kesempatan terpilih?'].filter(Boolean).join(' ')};
+$('#btnLanjutS').onclick=()=>{S.i=(S.i+1)%RENCANA.length;tampilS()};tampilS();
+// ---------- simulasi
+let SIM={p:30,amb:[],hist:[]};
+function gambarSim(){const merah=SIM.p;$('#pO').textContent=merah+'%';$('#kisi').innerHTML=[...Array(100)].map((_,i)=>`<i class="${i>=100-merah?'m':''} ${SIM.amb.includes(i)?'amb':''}"></i>`).join('');
+ $('#tabelSim').innerHTML='<tr><th>Percobaan</th><th>Cara</th><th>Merah di sampel</th><th>Selisih dengan populasi</th></tr>'+SIM.hist.map((h,i)=>`<tr><td>${i+1}</td><td>${h.cara}</td><td>${h.pm}%</td><td>${Math.abs(h.pm-merah)} poin persen</td></tr>`).join('');
+ const rata=c=>{const a=SIM.hist.filter(h=>h.cara===c);return a.length?Math.round(a.reduce((s,h)=>s+Math.abs(h.pm-merah),0)/a.length):null};const ra=rata('acak'),rt=rata('dari atas');
+ $('#infoSim').textContent=SIM.hist.length?`Rata-rata selisih: ${ra==null?'–':ra+' poin'} untuk sampel acak, ${rt==null?'–':rt+' poin'} untuk sampel dari atas.${ra!=null&&rt!=null&&ra<rt?' Sampel acak lebih mewakili.':''}`:'Ambil sampel beberapa kali dengan kedua cara, lalu bandingkan.'}
+function ambil(cara){const idx=cara==='acak'?acakUrut([...Array(100).keys()]).slice(0,10):[...Array(10).keys()];SIM.amb=idx;const m=idx.filter(i=>i>=100-SIM.p).length;SIM.hist.push({cara,pm:m*10});gambarSim()}
+$('#btnAtas').onclick=()=>ambil('dari atas');$('#btnAcak').onclick=()=>ambil('acak');$('#btnHapusH').onclick=()=>{SIM.hist=[];SIM.amb=[];gambarSim()};
+$('#pMerah').oninput=()=>{SIM.p=+$('#pMerah').value;SIM.hist=[];SIM.amb=[];gambarSim()};gambarSim();
+// ---------- tab
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));['tanya','sampel','simulasi','nilai'].forEach(x=>$('#p-'+x).classList.toggle('tersembunyi',x!==m))});
+// ---------- Mode Nilai
+Nilai.init({wadah:'#wadahNilai',unit:8,p:1,kodeMedia:'Q',judul:()=>'P1 · Pertanyaan statistik, populasi, dan sampel',
+ ket:'10 soal tentang pertanyaan statistik, populasi, sampel, dan sampel yang mewakili. Soal berbeda untuk tiap murid dan setiap soal hanya bisa dijawab sekali.',
+ mulai:(R,isi)=>{const r=(a,b)=>a+Math.floor(R()*(b-a+1));const d=[];
+  const kocok=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const pg=(teks,benar,salah)=>{const o=kocok([benar,...[...new Set(salah)].filter(s=>s!==benar)].slice(0,4));return{tipe:'pg',teks,opsi:o,kunci:o.indexOf(benar)}};
+  const st=kocok(KARTU.filter(k=>k[1]===1)),bk=kocok(KARTU.filter(k=>k[1]===0));const pola=kocok([1,1,0,0]);
+  pola.forEach((s,i)=>{const k=s?st[i]:bk[i];d.push(pg(`Apakah “${k[0]}” termasuk pertanyaan statistik?`,s?'Ya, termasuk pertanyaan statistik':'Bukan pertanyaan statistik',[s?'Bukan pertanyaan statistik':'Ya, termasuk pertanyaan statistik']))});
+  const rs=kocok([...RENCANA]);
+  d.push(pg(`${rs[0].r}\nPopulasi survei ini adalah …`,rs[0].pop,rs[0].opsiPop));
+  d.push(pg(`${rs[1].r}\nSampel survei ini adalah …`,rs[1].sam,rs[1].opsiSam));
+  const yaTidak=x=>x.w==='ya'?'Ya, sampel itu mewakili':'Tidak, sampel itu tidak mewakili';
+  [rs[2],rs[3]].forEach(x=>d.push(pg(`${x.r}\nApakah sampel itu mewakili populasinya?`,yaTidak(x),[x.w==='ya'?'Tidak, sampel itu tidak mewakili':'Ya, sampel itu mewakili'])));
+  {const m=r(1,9);d.push({teks:`Dari kotak berisi kartu merah dan biru, diambil sampel acak 10 kartu. Ternyata ${m} kartu berwarna merah. Berapa persen kartu merah di sampel itu?`,jawab:m*10})}
+  d.push(pg('Cara memilih sampel yang paling mewakili seluruh siswa SMP adalah …','mengundi beberapa siswa dari setiap kelas',['menanyai teman sebangku','menanyai siswa yang datang paling pagi','menanyai anggota satu ekstrakurikuler']));
+  Nilai.kuis(isi,d)}});
+</script>
+</body>
+</html>

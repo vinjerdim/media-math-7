@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pembuat Diagram Batang</title>
+<style>
+:root{--bg:#f6f4ee;--ink:#1f2633;--muted:#5d6676;--card:#fff;--line:#d8d2c4;--pos:#f2b705;--neg:#d94848;--ok:#2a9d5c;--bad:#d94848;--acc:#2f6fdb;--r:14px}
+*{box-sizing:border-box}
+html{font-size:17px}
+html.proyektor{font-size:23px}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.4}
+header{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+header h1{font-size:1.25rem;margin:0;flex:1;min-width:10rem}
+header a{color:var(--acc);text-decoration:none;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:1rem}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:.45rem 1rem;border:2px solid var(--ink);background:#fff;border-radius:var(--r);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.primer{background:var(--acc);border-color:var(--acc);color:#fff}
+button.aktif{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+input[type=number],input[type=text],select,textarea{min-height:48px;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;background:#fff}
+input[type=number]{width:6.5rem}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.baris{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.umpan{min-height:1.6em;font-weight:600;margin:.5rem 0}
+.benar{color:var(--ok)}.salah{color:var(--bad)}
+.kalimat{font-size:1.6rem;font-weight:700;text-align:center;margin:.5rem 0}
+.kecil{font-size:.85rem;color:var(--muted)}
+.tersembunyi{display:none!important}
+.nilai-form{display:grid;gap:.55rem;max-width:420px}
+.nilai-form label{display:grid;gap:.2rem;font-weight:600}
+.nilai-form input,.nilai-form select{width:100%}
+.nilai-bar{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted);font-weight:700;margin-bottom:.5rem}
+.nilai-hasil{text-align:center}
+.nilai-hasil .skor{font-size:3.6rem;font-weight:800;line-height:1}
+.nilai-hasil .kode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(1.15rem,6.2vw,1.8rem);white-space:nowrap;font-weight:800;letter-spacing:.05em;background:#fffbea;border:2px dashed var(--pos);border-radius:12px;padding:.35rem .8rem;display:inline-block;margin:.4rem 0}
+.nilai-rinci{text-align:left;font-size:.95rem;margin-top:.6rem;max-height:40vh;overflow:auto}
+.nilai-rinci div{padding:.2rem 0;border-bottom:1px solid var(--line)}
+.tab-nilai{border-color:var(--ok)!important;color:var(--ok)}
+.tab-nilai.aktif{background:var(--ok)!important;color:#fff!important}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-size:.92em}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.fr>span:last-child{padding:0 .15em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.opsi-nl button.aktif{background:var(--acc);border-color:var(--acc);color:#fff}
+svg.diagram{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.info{font-size:1.05rem;font-weight:700;margin:.4rem 0;line-height:1.6}
+.isian{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.5rem;margin-top:.5rem}
+.isian label{display:flex;flex-direction:column;font-size:.85rem;font-weight:700;color:var(--muted);gap:.2rem}
+.isian input,.isian select{min-height:48px;font-size:1.05rem;padding:0 .5rem;border:2px solid var(--line);border-radius:10px;width:100%;background:#fff}
+table.data{border-collapse:collapse;width:100%;margin-top:.4rem}
+table.data th{font-size:.85rem;color:var(--muted);text-align:left;padding:.2rem}
+table.data td{padding:.2rem}
+table.data input{width:100%;min-height:44px;font-size:1rem;padding:0 .4rem;border:2px solid var(--line);border-radius:8px}
+table.data td.hapus{width:52px}
+table.data td.hapus button{min-height:44px;padding:0 .6rem}
+.ganda-saja{display:none}.ganda .ganda-saja{display:table-cell}
+.cek-unsur{list-style:none;padding:0;margin:.4rem 0;display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:.95rem}
+.dua{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.8rem}
+input[type=range]{width:100%;height:44px}
+textarea{width:100%;min-height:80px;font:inherit;padding:.5rem;border:2px solid var(--line);border-radius:10px}
+.cekbox{display:flex;gap:1rem;flex-wrap:wrap}.cekbox label{display:flex;align-items:center;gap:.35rem;min-height:44px;font-weight:600}.cekbox input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">← Unit 8</a>
+<h1>Pembuat Diagram Batang</h1>
+<button id="btnProyektor">Layar proyektor</button>
+</header>
+<main>
+<div class="tabs" id="mode" role="tablist">
+<button data-m="buat" class="aktif">Buat diagram</button>
+<button data-m="potong">Sumbu terpotong</button>
+<button data-m="tafsir">Tafsir</button>
+<button data-m="nilai" class="tab-nilai">Mode Nilai</button>
+</div>
+
+<section id="p-buat">
+<div class="panel">
+<div id="diagramB"></div>
+<ul class="cek-unsur" id="cekUnsur"></ul>
+</div>
+<div class="panel" id="panelData">
+<div class="isian"><label>Judul diagram<input id="bJudul" value="Kendaraan siswa ke sekolah"></label><label>Label sumbu datar<input id="bX" value="Jenis kendaraan"></label><label>Label sumbu tegak<input id="bY" value="Banyak siswa"></label>
+<label>Jarak skala<select id="bStep"><option value="0">otomatis</option><option>1</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option></select></label></div>
+<div class="cekbox"><label><input type="checkbox" id="bNilai" checked> tampilkan nilai di atas batang</label><label><input type="checkbox" id="bGanda"> diagram batang ganda</label></div>
+<div id="namaGanda" class="isian tersembunyi"><label>Nama kelompok 1<input id="bN1" value="Kelas 7A"></label><label>Nama kelompok 2<input id="bN2" value="Kelas 7B"></label></div>
+<table class="data" id="tabelData"><thead><tr><th>Kategori</th><th>Frekuensi</th><th class="ganda-saja">Frekuensi 2</th><th></th></tr></thead><tbody></tbody></table>
+<div class="baris" style="margin-top:.5rem"><button id="btnTambah">+ Baris</button><button id="btnAmbil">Ambil dari Survei</button><button id="btnTempelBuka">Tempel tabel</button></div>
+<div id="wadahTempel" class="tersembunyi"><textarea id="teksTempel" aria-label="Tempel data: kategori,frekuensi per baris" placeholder="Jalan kaki,12&#10;Sepeda,5&#10;Motor,9"></textarea><button class="primer" id="btnTempel">Pakai data ini</button></div>
+<div class="umpan" id="umpanB" role="status"></div>
+</div>
+</section>
+
+<section id="p-potong" class="panel tersembunyi">
+<p>Data penjualan minuman di kantin: <b id="dataP"></b>. Geser nilai awal sumbu tegak dan bandingkan kedua diagram.</p>
+<label class="kecil" style="display:block">Sumbu tegak dimulai dari: <b id="mO">0</b><input type="range" id="mulaiP" min="0" max="80" step="5" value="60" aria-label="nilai awal sumbu tegak"></label>
+<div class="dua"><div><b>Sumbu dari 0</b><div id="dP0"></div></div><div><b id="judulP1">Sumbu terpotong</b><div id="dP1"></div></div></div>
+<div class="info" id="infoP" role="status"></div>
+<div class="baris"><button id="btnDataP">Data lain</button></div>
+</section>
+
+<section id="p-tafsir" class="panel tersembunyi">
+<div id="diagramT"></div>
+<div class="info" id="soalT"></div>
+<div class="baris"><input id="inT" type="text" inputmode="decimal" style="width:9rem;min-height:48px" aria-label="jawaban"><button class="primer" id="btnCekT">Periksa</button><button id="btnBaruT">Soal baru</button></div>
+<div class="umpan" id="umpanT" role="status"></div>
+</section>
+
+<section id="p-nilai" class="panel tersembunyi"><div id="wadahNilai"></div></section>
+</main>
+<script>
+const fmt=n=>n<0?'\u2212'+Math.abs(n):String(n);
+const fmtK=n=>n<0?'('+fmt(n)+')':String(n);
+const parseNum=s=>{s=String(s).trim().replace(/\u2212/g,'-').replace(',','.');return s===''||isNaN(+s)?NaN:+s};
+const acak=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const acakNZ=(a,b)=>{let x;do{x=acak(a,b)}while(x===0);return x};
+const $=s=>document.querySelector(s);
+(function(){const k='mm7-proyektor';if(localStorage.getItem(k)==='1')document.documentElement.classList.add('proyektor');
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('btnProyektor');if(b)b.onclick=()=>{const on=document.documentElement.classList.toggle('proyektor');localStorage.setItem(k,on?'1':'0')}})})();
+// Grafik: diagram batang dan lingkaran SVG untuk Unit 8
+const Grafik=(()=>{
+ const f1=x=>Math.round(x*10)/10;const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ const WARNA=['#4e79a7','#f28e2b','#59a14f','#e15759','#76b7b2','#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac'];
+ function langkahOtomatis(maks){const kasar=maks/6;const p=Math.pow(10,Math.floor(Math.log10(kasar||1)));for(const m of [1,2,5,10])if(m*p>=kasar)return m*p;return 10*p}
+ /* batang(data,o): data=[[kat,f]] atau [[kat,f,f2]] untuk ganda */
+ function labelX(t,cx,y,maks,fs){const cw=0.56;const muat=(x,f)=>x.length*f*cw<=maks;let f=fs,baris=[t];
+  if(!muat(t,f)){const kt=t.split(' ');if(kt.length>1){let best=null;for(let i=1;i<kt.length;i++){const a=kt.slice(0,i).join(' '),b=kt.slice(i).join(' ');const m=Math.max(a.length,b.length);if(!best||m<best.m)best={a,b,m}}baris=[best.a,best.b]}}
+  const pj=Math.max(...baris.map(x=>x.length));if(pj*f*cw>maks)f=Math.max(9,maks/(pj*cw));
+  return `<text x="${f1(cx)}" y="${y}" font-size="${f1(f)}" text-anchor="middle" fill="#1f2633">`+baris.map((x,i)=>`<tspan x="${f1(cx)}" dy="${i?f1(f*1.1):0}">${esc(x)}</tspan>`).join('')+'</text>'}
+ function batang(data,o={}){const W=o.lebar||560,H=o.tinggi||380,kiri=58,kanan=14,atas=o.judul?44:18,bawah=o.sumbuX?78:56;const ganda=!!o.ganda;
+  const maks=Math.max(1,...data.map(d=>Math.max(d[1]||0,ganda?(d[2]||0):0)));const mulai=o.mulai||0;const step=o.step||langkahOtomatis(maks-mulai);let puncak=Math.max(mulai+step,Math.ceil(maks/step)*step);if(o.tampilNilai!==false&&puncak-maks<step*0.35)puncak+=step;
+  const pw=W-kiri-kanan,ph=H-atas-bawah;const Y=v=>atas+ph-(Math.max(v,mulai)-mulai)/(puncak-mulai)*ph;let s='';
+  const fs=o.fs||15;
+  for(let v=mulai;v<=puncak+1e-9;v+=step){const y=Y(v);s+=`<line x1="${kiri}" y1="${f1(y)}" x2="${W-kanan}" y2="${f1(y)}" stroke="#e3dfd5"/><text x="${kiri-8}" y="${f1(y+5)}" font-size="${fs-1}" text-anchor="end" fill="#333">${String(f1(v)).replace('.',',')}</text>`}
+  const n=data.length,lebarKel=pw/Math.max(n,1),lb=ganda?lebarKel*0.34:lebarKel*0.56;
+  data.forEach((d,i)=>{const cx=kiri+lebarKel*(i+0.5);const seri=ganda?[[d[1],-lb/2-1,0],[d[2],lb/2+1,1]]:[[d[1],0,0]];
+   seri.forEach(([v,dx,k])=>{const x=cx+dx-lb/2,y=Y(v);s+=`<rect x="${f1(x)}" y="${f1(y)}" width="${f1(lb)}" height="${f1(Math.max(0,atas+ph-y))}" fill="${ganda?WARNA[k]:(o.warna||WARNA[0])}"${o.sorot===i?' stroke="#1f2633" stroke-width="3"':''}/>`;
+    if(o.tampilNilai!==false)s+=`<text x="${f1(x+lb/2)}" y="${f1(y-6)}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#1f2633">${String(v).replace('.',',')}</text>`});
+   s+=labelX(String(d[0]),cx,atas+ph+20,pw/n-4,fs)});
+  s+=`<line x1="${kiri}" y1="${atas}" x2="${kiri}" y2="${atas+ph}" stroke="#1f2633" stroke-width="2"/><line x1="${kiri}" y1="${atas+ph}" x2="${W-kanan}" y2="${atas+ph}" stroke="#1f2633" stroke-width="2"/>`;
+  if(mulai>0){const y=atas+ph;s+=`<path d="M${kiri-8} ${y-14} l16 -6 M${kiri-8} ${y-6} l16 -6" stroke="#d94848" stroke-width="2.5"/>`}
+  if(o.judul)s+=`<text x="${W/2}" y="26" font-size="${f1(Math.min(fs+3,(W-20)*1.8/Math.max(1,String(o.judul).length)))}" font-weight="800" text-anchor="middle" fill="#1f2633">${esc(o.judul)}</text>`;
+  if(o.sumbuX)s+=`<text x="${kiri+pw/2}" y="${H-14}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#1f2633">${esc(o.sumbuX)}</text>`;
+  if(o.sumbuY)s+=`<text transform="translate(16 ${atas+ph/2}) rotate(-90)" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#1f2633">${esc(o.sumbuY)}</text>`;
+  if(ganda&&o.nama)s+=o.nama.map((nm,k)=>`<rect x="${W-kanan-150}" y="${atas+4+k*22}" width="14" height="14" fill="${WARNA[k]}"/><text x="${W-kanan-130}" y="${atas+16+k*22}" font-size="${fs-1}" fill="#1f2633">${esc(nm)}</text>`).join('');
+  return {svg:`<svg viewBox="0 0 ${W} ${H}" class="${o.kelas||''}" style="${o.gaya||''}" role="img" aria-label="${esc(o.label||'diagram batang')}">${s}</svg>`,Y,puncak,step,tinggiBatang:v=>atas+ph-Y(v)}}
+ function titik(cx,cy,r,a){return [cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)]}
+ /* lingkaran(data,o): sudut dihitung dari frekuensi; o.sudut boleh diberikan langsung */
+ function lingkaran(data,o={}){const W=o.lebar||420,H=o.tinggi||(o.judul?380:340),cx=W/2,cy=(o.judul?40:0)+(H-(o.judul?40:0))/2,r=Math.min(W,H-(o.judul?40:0))/2-46;
+  const tot=data.reduce((s,d)=>s+d[1],0)||1;const sudut=o.sudut||data.map(d=>d[1]/tot*360);let a=0,s='';const fs=o.fs||15;
+  data.forEach((d,i)=>{const b=sudut[i];if(b<=0)return;const p=titik(cx,cy,r,a),q=titik(cx,cy,r,a+b);const warna=WARNA[i%WARNA.length];
+   s+=b>=359.99?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${warna}" stroke="#fff" stroke-width="2"/>`:`<path d="M${cx} ${cy} L${f1(p[0])} ${f1(p[1])} A${r} ${r} 0 ${b>180?1:0} 1 ${f1(q[0])} ${f1(q[1])} Z" fill="${warna}" stroke="#fff" stroke-width="2"${o.sorot===i?' stroke-width="4"':''}/>`;
+   const m=titik(cx,cy,r*(b<25?1.18:0.64),a+b/2);const teks=o.labelFn?o.labelFn(d,i,b):`${f1(b/360*100).toString().replace('.',',')}%`;
+   if(teks)s+=`<text x="${f1(m[0])}" y="${f1(m[1]+5)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${b<25?'#1f2633':'#fff'}" stroke="${b<25?'#fff':'none'}" stroke-width="3" paint-order="stroke">${esc(teks)}</text>`;a+=b});
+  if(o.judul)s+=`<text x="${W/2}" y="26" font-size="${f1(Math.min(fs+3,(W-20)*1.8/Math.max(1,String(o.judul).length)))}" font-weight="800" text-anchor="middle" fill="#1f2633">${esc(o.judul)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="${o.kelas||''}" style="${o.gaya||''}" role="img" aria-label="${esc(o.label||'diagram lingkaran')}">${s}</svg>`}
+ function legenda(data){return `<div style="display:flex;flex-wrap:wrap;gap:.3rem .9rem;justify-content:center;font-size:.9rem;margin:.3rem 0">${data.map((d,i)=>`<span><i style="display:inline-block;width:13px;height:13px;border-radius:3px;background:${WARNA[i%WARNA.length]};vertical-align:-1px;margin-right:4px"></i>${esc(d[0])}</span>`).join('')}</div>`}
+ function bacaTabel(teks){// baris "kategori,frekuensi" atau "kategori,frek1,frek2"; titik koma atau tab juga boleh
+  const out=[];String(teks).split(/\r?\n/).forEach(b=>{const m=b.trim().match(/^"?(.*?)"?\s*[,;\t]\s*(-?\d+(?:\.\d+)?)\s*(?:[,;\t]\s*(-?\d+(?:\.\d+)?))?\s*$/);if(!m||!m[1])return;const r=[m[1],+m[2]];if(m[3]!=null)r.push(+m[3]);out.push(r)});return out}
+ return {batang,lingkaran,legenda,bacaTabel,WARNA,langkahOtomatis,esc}})();
+</script>
+<script>
+/* Modul Mode Nilai: identitas murid, soal acak per murid, nilai 0-100 dan kode hasil */
+const Nilai=(()=>{
+ const cekSum=s=>{let h=2166136261;for(const c of s+'|mm7'){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().slice(-2).padStart(2,'0')};
+ const pad=n=>String(n).padStart(2,'0');
+ function seedRng(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let cfg=null,ses=null,w=null;
+ const kodeP=()=>`U${cfg.unit}P${ses.p}${cfg.kodeMedia}`;
+ const kunci=()=>`mm7-nilai-${kodeP()}-${ses.kelas.toUpperCase()}-${ses.absen}`;
+ function init(c){cfg=c;w=document.querySelector(c.wadah);form()}
+ function form(){
+  ses=null;
+  const pil=cfg.pilihan?`<label>Bagian <select id="nlP">${cfg.pilihan.map(([p,t])=>`<option value="${p}">${esc(t)}</option>`).join('')}</select></label>`:'';
+  w.innerHTML=`<div class="nilai-form"><b>Mode Nilai</b><div class="kecil">${cfg.ket}</div>${pil}
+  <label>Kelas <input type="text" id="nlKelas" placeholder="mis. 7A" autocomplete="off"></label>
+  <label>Nomor absen <input type="number" id="nlAbsen" min="1" max="60"></label>
+  <label>Nama <input type="text" id="nlNama" autocomplete="off"></label>
+  <button class="primer" id="nlMulai">Mulai</button><div class="umpan salah" id="nlUmpan"></div></div>`;
+  [['nlKelas','fKelas'],['nlAbsen','fAbsen'],['nlNama','fNama']].forEach(([a,b])=>{const v=localStorage.getItem('mm7-et-'+b);if(v)w.querySelector('#'+a).value=v});
+  w.querySelector('#nlMulai').onclick=()=>{
+   const kelas=w.querySelector('#nlKelas').value.trim(),absen=parseInt(w.querySelector('#nlAbsen').value),nama=w.querySelector('#nlNama').value.trim();
+   if(!kelas||!absen||absen<1||absen>60||!nama){w.querySelector('#nlUmpan').textContent='Lengkapi kelas, nomor absen (1–60), dan nama.';return}
+   localStorage.setItem('mm7-et-fKelas',kelas);localStorage.setItem('mm7-et-fAbsen',absen);localStorage.setItem('mm7-et-fNama',nama);
+   const p=cfg.pilihan?+w.querySelector('#nlP').value:cfg.p;
+   ses={kelas,absen,nama,p,latihan:false};
+   const lama=localStorage.getItem(kunci());if(lama){ses.done=true;hasil(JSON.parse(lama));return}
+   mulai();
+  };
+ }
+ function mulai(){
+  const R=ses.latihan?Math.random:seedRng(`${ses.kelas.toUpperCase()}|${ses.absen}|${kodeP()}`);
+  w.innerHTML=`<div class="nilai-bar"><span>${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen}${ses.latihan?' · LATIHAN':''}</span><span id="nlProg"></span></div><div id="nlIsi"></div>`;
+  cfg.mulai(R,w.querySelector('#nlIsi'),ses);
+ }
+ function progres(i,n,benar){const e=w&&w.querySelector('#nlProg');if(e)e.textContent=`Soal ${i} dari ${n} · benar ${benar}`}
+ function selesai(dapat,total,rincian){
+  const skor=Math.round(100*dapat/total);const d={skor,rincian:rincian||[],waktu:new Date().toLocaleString('id-ID')};
+  if(!ses.latihan){const s=`${kodeP()}-${pad(ses.absen)}-${skor}`;d.kode=s+'-'+cekSum(s);localStorage.setItem(kunci(),JSON.stringify(d))}
+  ses.done=true;hasil(d);if(cfg.akhir)cfg.akhir();
+ }
+ function hasil(d){
+  const s=d.skor;
+  w.innerHTML=`<div class="nilai-hasil"><div class="kecil">${esc(cfg.judul(ses.p))} · ${esc(ses.nama)} · ${esc(ses.kelas)} · absen ${ses.absen} · ${esc(d.waktu||'')}${ses.latihan?' · LATIHAN':''}</div>
+  <div class="skor ${s===100?'benar':s>=50?'':'salah'}">${s}</div><div style="font-weight:700">${s===100?'Benar semua':s>=50?'Sebagian benar':'Belum, perlu diulang'}</div>
+  ${d.kode?`<div class="kecil" style="margin-top:.5rem">Kode hasil (tulis di kertas atau tunjukkan ke guru)</div><div class="kode">${d.kode}</div>`:''}
+  <div class="baris" style="justify-content:center;margin-top:.5rem"><button id="nlLatihan">Latihan lagi (tidak dinilai)</button><button id="nlSelesai">Selesai</button></div>
+  ${d.rincian.length?'<div class="nilai-rinci">'+d.rincian.map(x=>`<div>${x}</div>`).join('')+'</div>':''}</div>`;
+  w.querySelector('#nlLatihan').onclick=()=>{ses={...ses,latihan:true,done:false};mulai()};
+  w.querySelector('#nlSelesai').onclick=()=>{if(cfg.akhir)cfg.akhir();form()};
+ }
+ /* kuis berurutan. Tiap soal: {teks (HTML), tipe:'angka'|'pecahan'|'pg'|'dua', jawab, opsi (pg), kunci (teks kunci), sederhana (pecahan harus paling sederhana), cek (fungsi khusus), tampil(el,ok)} */
+ const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+ const frac=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+ function bacaPecahan(s){s=String(s).trim().replace(/\u2212/g,'-').replace(/\s+/g,' ');if(!s)return null;
+  let m=s.match(/^(-?)(\d+) (\d+)\/(\d+)$/);if(m){if(+m[4]===0)return null;const f=frac((m[1]?-1:1)*(+m[2]*+m[4]+ +m[3]),+m[4]);f.asli={n:+m[3],d:+m[4]};return f}
+  m=s.match(/^(-?\d+)\/(-?\d+)$/);if(m){if(+m[2]===0)return null;const f=frac(+m[1],+m[2]);f.asli={n:Math.abs(+m[1]),d:Math.abs(+m[2])};return f}
+  const t=normAngka(s);if(/^-?\d+(\.\d+)?$/.test(t)){const dec=(t.split('.')[1]||'').length;const f=frac(Math.round(parseFloat(t)*10**dec),10**dec);f.desimal=true;return f}
+  return null}
+ const normAngka=t=>{t=String(t).trim().replace(/\u2212/g,'-').replace(/\s/g,'').replace(/^[a-z]=(?=-?\d)/i,'').replace(/^(-?)rp\.?/i,'$1').replace(/%$/,'');if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'');return t.replace(',','.')};
+ const bacaAngka=v=>{v=normAngka(v);return v===''||isNaN(+v)?NaN:+v};
+ const tulisAngka=n=>n<0?'\u2212'+String(Math.abs(n)).replace('.',','):String(n).replace('.',',');
+ const tulisPecahan=f=>{const s=f.n<0?'\u2212':'';const n=Math.abs(f.n);return f.d===1?s+n:s+n+'/'+f.d};
+ function kuis(isi,daftar){
+  let i=0,benar=0;const rinci=[];
+  function satu(){
+   const q=daftar[i],tipe=q.tipe||(Array.isArray(q.jawab)?'dua':'angka');progres(i+1,daftar.length,benar);
+   let masuk;
+   if(tipe==='pg')masuk=`<div class="opsi-nl" style="display:grid;gap:.5rem;width:100%">${q.opsi.map((o,k)=>`<button class="nlOp" data-k="${k}" style="text-align:left">${String.fromCharCode(65+k)}. ${o}</button>`).join('')}</div>`;
+   else if(tipe==='dua')masuk=`<input type="text" class="nlIn" aria-label="${q.label?q.label[0]:'jawaban pertama'}" placeholder="${q.label?q.label[0]:''}"> <span>${q.sambung||'dan'}</span> <input type="text" class="nlIn" aria-label="${q.label?q.label[1]:'jawaban kedua'}" placeholder="${q.label?q.label[1]:''}">`;
+   else masuk=`<input type="text" class="nlIn" aria-label="jawaban" placeholder="${q.ph||(tipe==='pecahan'?'mis. 3/4 atau 1 1/2':'jawaban')}" inputmode="${tipe==='angka'?'decimal':'text'}">`;
+   isi.innerHTML=`<div class="nl-soal" style="font-size:1.35rem;font-weight:700;margin:.3rem 0 .7rem;white-space:pre-line">${q.teks}</div>
+   <div class="baris">${masuk}${tipe==='pg'?'':'<button class="primer" id="nlCek">Periksa</button>'}</div>
+   <div class="umpan" id="nlFb" role="status"></div><div id="nlTampil"></div><button class="primer tersembunyi" id="nlNext">${i<daftar.length-1?'Soal berikutnya →':'Lihat nilai'}</button>`;
+   const ins=[...isi.querySelectorAll('.nlIn')];if(ins[0])ins[0].focus();
+   ins.forEach((x,k)=>x.onkeydown=e=>{if(e.key==='Enter'){if(k<ins.length-1)ins[k+1].focus();else isi.querySelector('#nlCek').click()}});
+   const nilaiSoal=(raw)=>{
+    if(q.cek)return q.cek(raw);
+    if(tipe==='pg')return raw[0]===q.kunci;
+    if(tipe==='pecahan'){const f=bacaPecahan(raw[0]);if(!f)return null;const j=q.jawab;const ok=f.n*j.d===j.n*f.d;if(!ok)return false;if(q.sederhana&&f.asli&&gcd(f.asli.n,f.asli.d)!==1)return 'kurang';return true}
+    const v=raw.map(bacaAngka);if(v.some(isNaN))return null;
+    if(tipe==='dua')return q.urutBebas?((v[0]===q.jawab[0]&&v[1]===q.jawab[1])||(v[0]===q.jawab[1]&&v[1]===q.jawab[0])):(v[0]===q.jawab[0]&&v[1]===q.jawab[1]);
+    return Math.abs(v[0]-q.jawab)<1e-9;
+   };
+   const kunciTeks=()=>q.kunci!=null&&tipe!=='pg'?q.kunci:tipe==='pg'?String.fromCharCode(65+q.kunci)+'. '+q.opsi[q.kunci].replace(/<[^>]+>/g,''):tipe==='pecahan'?tulisPecahan(q.jawab):tipe==='dua'?q.jawab.map(tulisAngka).join(' dan '):tulisAngka(q.jawab);
+   const putus=(raw,teksJawab)=>{
+    let ok=nilaiSoal(raw);const fb=isi.querySelector('#nlFb');
+    if(ok===null){fb.className='umpan salah';fb.textContent=(q.cek&&q.cek.pesan)||q.pesanNull||(tipe==='pecahan'?'Tulis pecahan seperti 3/4, 1 1/2, atau desimal 0,75.':(tipe==='angka'||tipe==='dua')?'Isi jawaban berupa angka.':'Jawabannya belum bisa dibaca'+(q.ph?'. Contoh penulisan: '+q.ph.replace(/^mis\. /,''):'.'));return}
+    if(ok==='kurang'){fb.className='umpan salah';fb.textContent=q.pesanKurang||(q.cek&&q.cek.pesanKurang)||'Nilainya benar, tetapi belum paling sederhana. Sederhanakan dulu, lalu periksa lagi.';return}
+    if(ok)benar++;ins.forEach(x=>x.disabled=true);const c=isi.querySelector('#nlCek');if(c)c.disabled=true;
+    isi.querySelectorAll('.nlOp').forEach(b=>{b.disabled=true;if(+b.dataset.k===q.kunci)b.style.outline='4px solid var(--ok)'});
+    fb.className='umpan '+(ok?'benar':'salah');fb.textContent=ok?'✓ Benar':'✗ Belum tepat. Jawaban: '+kunciTeks();
+    rinci.push(`${ok?'✓':'✗'} ${i+1}. ${q.teks.replace(/<[^>]+>/g,'').replace(/\n/g,' ')} → ${ok?'benar':'jawabanmu '+teksJawab+', kunci '+kunciTeks()}`);
+    if(q.tampil)q.tampil(isi.querySelector('#nlTampil'),ok);
+    progres(i+1,daftar.length,benar);const nx=isi.querySelector('#nlNext');nx.classList.remove('tersembunyi');nx.focus();
+    nx.onclick=()=>{i++;if(i<daftar.length)satu();else selesai(benar,daftar.length,rinci)};
+   };
+   if(tipe==='pg')isi.querySelectorAll('.nlOp').forEach(b=>b.onclick=()=>{b.classList.add('aktif');putus([+b.dataset.k],b.textContent.slice(0,3))});
+   else isi.querySelector('#nlCek').onclick=()=>putus(ins.map(x=>x.value),ins.map(x=>x.value).join(' dan '));
+  }
+  satu();
+ }
+ return{init,progres,selesai,form,kuis,bacaPecahan,frac,gcd,tulisPecahan,aktif:()=>!!(ses&&!ses.done)};
+})();
+</script>
+<script>
+const GR=Grafik;const nf=x=>String(Math.round(x*100)/100).replace('.',',');
+let DATA=[['Jalan kaki',12,8],['Sepeda',5,7],['Motor',9,10],['Mobil',3,2],['Angkot',7,9]];
+function gambarTabel(){const tb=$('#tabelData tbody');tb.innerHTML=DATA.map((d,i)=>`<tr><td><input data-i="${i}" data-k="0" value="${GR.esc(d[0])}" aria-label="kategori ${i+1}"></td><td><input data-i="${i}" data-k="1" inputmode="numeric" value="${d[1]}" aria-label="frekuensi ${i+1}"></td><td class="ganda-saja"><input data-i="${i}" data-k="2" inputmode="numeric" value="${d[2]??0}" aria-label="frekuensi kedua ${i+1}"></td><td class="hapus"><button data-h="${i}" aria-label="hapus baris ${i+1}">✕</button></td></tr>`).join('');
+ tb.querySelectorAll('input').forEach(el=>el.oninput=()=>{const i=+el.dataset.i,k=+el.dataset.k;DATA[i][k]=k?Math.max(0,+String(el.value).replace(',','.')||0):el.value;gambarB()});
+ tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(DATA.length<=1)return;DATA.splice(+b.dataset.h,1);gambarTabel();gambarB()})}
+function gambarB(){const ganda=$('#bGanda').checked;$('#tabelData').classList.toggle('ganda',ganda);$('#namaGanda').classList.toggle('tersembunyi',!ganda);
+ const o={judul:$('#bJudul').value.trim(),sumbuX:$('#bX').value.trim(),sumbuY:$('#bY').value.trim(),step:+$('#bStep').value||0,tampilNilai:$('#bNilai').checked,ganda,nama:[$('#bN1').value,$('#bN2').value],kelas:'diagram',fs:window.innerWidth<560?21:15,tinggi:window.innerWidth<560?440:380};
+ const data=DATA.filter(d=>String(d[0]).trim()!=='').map(d=>ganda?[d[0],d[1],d[2]||0]:[d[0],d[1]]);
+ $('#diagramB').innerHTML=data.length?GR.batang(data,o).svg:'<p class="kecil">Isi tabel data di bawah.</p>';
+ const kat=new Set(data.map(d=>String(d[0]).toLowerCase()));const unsur=[[!!o.judul,'judul'],[!!o.sumbuX,'label sumbu datar'],[!!o.sumbuY,'label sumbu tegak'],[true,'sumbu tegak mulai dari 0'],[true,'skala sama jarak'],[true,'batang sama lebar'],[kat.size===data.length,'kategori tidak kembar']];
+ $('#cekUnsur').innerHTML=unsur.map(([ok,t])=>`<li class="${ok?'benar':'salah'}">${ok?'✓':'✗'} ${t}</li>`).join('')}
+['bJudul','bX','bY','bStep','bNilai','bGanda','bN1','bN2'].forEach(id=>{$('#'+id).oninput=gambarB;$('#'+id).onchange=gambarB});
+$('#btnTambah').onclick=()=>{if(DATA.length>=10){$('#umpanB').className='umpan salah';$('#umpanB').textContent='Paling banyak 10 kategori agar diagram tetap terbaca.';return}DATA.push(['',0,0]);gambarTabel();gambarB();const ins=$('#tabelData tbody').querySelectorAll('tr:last-child input');ins[0].focus()};
+$('#btnAmbil').onclick=()=>{const u=$('#umpanB');let s=null;try{s=JSON.parse(localStorage.getItem('mm7-data-survei')||'null')}catch(e){s=null}
+ if(!s||!Array.isArray(s.data)||!s.data.length){u.className='umpan salah';u.textContent='Belum ada data dari Survei Kelas Langsung di perangkat ini. Pakai “Tempel tabel”.';return}
+ DATA=s.data.slice(0,10).map(d=>[String(d[0]),+d[1]||0,0]);$('#bJudul').value=s.judul||'';$('#bGanda').checked=false;u.className='umpan benar';u.textContent='✓ Data survei dimuat.';gambarTabel();gambarB()};
+$('#btnTempelBuka').onclick=()=>$('#wadahTempel').classList.toggle('tersembunyi');
+$('#btnTempel').onclick=()=>{const d=GR.bacaTabel($('#teksTempel').value),u=$('#umpanB');if(!d.length){u.className='umpan salah';u.textContent='Tidak ada baris yang terbaca. Tulis satu kategori per baris, misalnya: Sepeda,5';return}
+ DATA=d.slice(0,10).map(r=>[r[0],Math.max(0,r[1]),Math.max(0,r[2]||0)]);$('#bGanda').checked=d.some(r=>r.length>2);u.className='umpan benar';u.textContent=`✓ ${DATA.length} baris dimuat.`;$('#wadahTempel').classList.add('tersembunyi');gambarTabel();gambarB()};
+gambarTabel();gambarB();
+// ---------- sumbu terpotong
+const DP=[[['Teh',84],['Jeruk',90],['Kopi susu',78]],[['Teh',92],['Jeruk',96],['Soda',88]],[['Air mineral',120],['Teh',105],['Jeruk',110]],[['Teh',61],['Jeruk',66],['Cokelat',64]]];let P={i:0};
+function gambarP(){const d=DP[P.i];const min=Math.min(...d.map(x=>x[1])),maks=Math.max(...d.map(x=>x[1]));const el=$('#mulaiP');el.max=Math.floor((min-1)/5)*5;if(+el.value>+el.max)el.value=el.max;const m=+el.value;
+ $('#dataP').textContent=d.map(x=>`${x[0]} ${x[1]}`).join(', ');$('#mO').textContent=m;$('#judulP1').textContent=m?`Sumbu dimulai dari ${m}`:'Sumbu dari 0 (sama)';
+ const o={tinggi:300,lebar:320,fs:16,kelas:'diagram',sumbuY:'Gelas terjual'};$('#dP0').innerHTML=GR.batang(d,{...o,step:20}).svg;const g1=GR.batang(d,{...o,mulai:m,step:m?5:20});$('#dP1').innerHTML=g1.svg;
+ const iA=d.findIndex(x=>x[1]===maks),iB=d.findIndex(x=>x[1]===min);const tampak=g1.tinggiBatang(maks)/Math.max(1e-9,g1.tinggiBatang(min)),asli=maks/min;
+ $('#infoP').textContent=`Di diagram kanan, batang ${d[iA][0]} tampak ${nf(Math.round(tampak*10)/10)} kali batang ${d[iB][0]}, padahal sebenarnya hanya ${nf(Math.round(asli*100)/100)} kali. ${m?'Sumbu yang terpotong membesar-besarkan selisih.':''}`}
+$('#mulaiP').oninput=gambarP;$('#btnDataP').onclick=()=>{P.i=(P.i+1)%DP.length;gambarP()};gambarP();
+// ---------- tafsir
+let T=null;
+function baruT(){const kat=[['Senin','Selasa','Rabu','Kamis','Jumat'],['Bakso','Siomay','Mi ayam','Nasi goreng','Roti'],['Sepak bola','Voli','Basket','Bulu tangkis','Renang']][acak(0,2)];const step=[2,5,10][acak(0,2)];
+ const data=kat.map(k=>[k,step*acak(1,9)]);const jenis=acak(0,3);let soal,jawab;
+ const urut=[...data].sort((a,b)=>b[1]-a[1]);const a=data[acak(0,4)];let b=data[acak(0,4)];if(b===a)b=data[(data.indexOf(a)+1)%5];
+ if(jenis===0){soal=`Berapa nilai untuk ${a[0]}?`;jawab=a[1]}else if(jenis===1){soal=`Berapa selisih ${a[0]} dan ${b[0]}?`;jawab=Math.abs(a[1]-b[1])}else if(jenis===2){soal='Berapa jumlah seluruh nilai pada diagram?';jawab=data.reduce((s,x)=>s+x[1],0)}else{soal=`Berapa selisih nilai terbesar (${urut[0][0]}) dan terkecil?`;jawab=urut[0][1]-urut[4][1]}
+ T={data,jawab};$('#diagramT').innerHTML=GR.batang(data,{judul:'Hasil survei',step,tampilNilai:false,kelas:'diagram',sumbuY:'Frekuensi',fs:window.innerWidth<560?21:15,tinggi:window.innerWidth<560?440:380}).svg;$('#soalT').textContent=soal+' (nilai batang tidak ditulis, baca dari skala)';$('#inT').value='';$('#umpanT').textContent=''}
+$('#btnCekT').onclick=()=>{const v=+String($('#inT').value).replace(',','.'),u=$('#umpanT');if($('#inT').value.trim()===''||isNaN(v)){u.className='umpan salah';u.textContent='Isi jawaban berupa angka.';return}
+ u.className='umpan '+(v===T.jawab?'benar':'salah');u.textContent=v===T.jawab?'✓ Benar!':`✗ Belum tepat. Jawabannya ${T.jawab}. Tarik garis dari ujung batang ke sumbu tegak untuk membaca nilainya.`};
+$('#btnBaruT').onclick=baruT;baruT();
+// ---------- tab
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.classList.toggle('aktif',x===b));['buat','potong','tafsir','nilai'].forEach(x=>$('#p-'+x).classList.toggle('tersembunyi',x!==m))});
+// ---------- Mode Nilai
+Nilai.init({wadah:'#wadahNilai',unit:8,kodeMedia:'B',pilihan:[[3,'P3 · Diagram batang'],[4,'P4 · Diagram yang menyesatkan']],
+ judul:p=>p===3?'P3 · Membaca dan membuat diagram batang':'P4 · Diagram batang yang menyesatkan',
+ ket:'10 soal tentang diagram batang. Baca nilai dari skala sumbu tegak. Diagram berbeda untuk tiap murid dan setiap soal hanya bisa dijawab sekali.',
+ mulai:(R,isi,ses)=>{const r=(a,b)=>a+Math.floor(R()*(b-a+1));const d=[];const p=ses.p;
+  const kocok=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const pg=(teks,benar,salah)=>{const o=kocok([benar,...[...new Set(salah)].filter(s=>s!==benar)].slice(0,4));return{tipe:'pg',teks,opsi:o,kunci:o.indexOf(benar)}};
+  const gaya='width:100%;max-width:480px;display:block;margin:.5rem auto;background:#fff;border:1px solid var(--line);border-radius:12px';
+  const KAT=[['Bakso','Siomay','Mi ayam','Nasi goreng','Roti'],['Senin','Selasa','Rabu','Kamis','Jumat'],['Sepak bola','Voli','Basket','Bulu tangkis','Renang'],['7A','7B','7C','7D','7E']];
+  const unik=(n,a,b,k)=>{const s=new Set();while(s.size<n)s.add(k*r(a,b));return kocok([...s])};
+  if(p===3){
+   const kat=KAT[r(0,3)],step=[2,5,10][r(0,2)],v=unik(5,1,9,step);const data=kat.map((k,i)=>[k,v[i]]);const g=GR.batang(data,{step,tampilNilai:false,sumbuY:'Banyak siswa',fs:19,lebar:420,tinggi:340,gaya}).svg;
+   const iMax=v.indexOf(Math.max(...v)),iMin=v.indexOf(Math.min(...v));const a=r(0,4),b=(a+r(1,4))%5;
+   d.push({teks:`Diagram batang berikut menunjukkan hasil survei.${g}Berapa nilai untuk ${kat[a]}?`,jawab:v[a]});
+   d.push({...pg('',kat[iMax],kat.filter((x,i)=>i!==iMax)),teks:`Lihat diagram berikut.${g}Kategori dengan frekuensi terbanyak adalah …`});
+   d.push({teks:`Lihat diagram berikut.${g}Berapa selisih ${kat[a]} dan ${kat[b]}?`,jawab:Math.abs(v[a]-v[b])});
+   d.push({teks:`Lihat diagram berikut.${g}Berapa jumlah seluruh frekuensi?`,jawab:v.reduce((s,x)=>s+x,0)});
+   d.push({teks:`Lihat diagram berikut.${g}Berapa selisih frekuensi terbanyak (${kat[iMax]}) dan tersedikit (${kat[iMin]})?`,jawab:v[iMax]-v[iMin]});
+   // skala dengan nilai di antara garis
+   {const st=r(0,1)?4:10,kat2=KAT[(KAT.indexOf(kat)+1)%4];const vals=kat2.map(()=>st*r(1,6)+st/2);const g2=GR.batang(kat2.map((k,i)=>[k,vals[i]]),{step:st,tampilNilai:false,fs:19,lebar:420,tinggi:340,gaya,sumbuY:'Frekuensi'}).svg;const i=r(0,4);
+    d.push({teks:`Pada diagram ini, ujung setiap batang tepat di tengah antara dua garis skala.${g2}Berapa nilai untuk ${kat2[i]}?`,jawab:vals[i]})}
+   // diagram ganda
+   {const kat3=['Senin','Selasa','Rabu','Kamis'],f1=kat3.map(()=>r(2,9)),f2=f1.map(x=>{let y=r(2,9);if(y===x)y=x===9?8:x+1;return y});const g3=GR.batang(kat3.map((k,i)=>[k,f1[i],f2[i]]),{ganda:true,nama:['Kelas 7A','Kelas 7B'],step:1,fs:18,lebar:420,tinggi:340,gaya,tampilNilai:false,sumbuY:'Siswa terlambat'}).svg;const i=r(0,3);
+    d.push({...pg('',f1[i]>f2[i]?'Kelas 7A':'Kelas 7B',[f1[i]>f2[i]?'Kelas 7B':'Kelas 7A']),teks:`Diagram batang ganda siswa terlambat.${g3}Pada hari ${kat3[i]}, kelas mana yang lebih banyak siswa terlambat?`});
+    d.push({teks:`Lihat diagram batang ganda berikut.${g3}Berapa total siswa kelas 7A yang terlambat dari Senin sampai Kamis?`,jawab:f1.reduce((s,x)=>s+x,0)})}
+   d.push(pg('Pada diagram batang yang baik, …','semua batang sama lebar dan jarak skala sumbu tegak sama',['batang yang nilainya besar dibuat lebih lebar','jarak skala boleh berbeda agar muat','sumbu tegak tidak perlu diberi label']));
+   d.push(pg('Unsur yang wajib ada pada diagram batang adalah …','judul, label kedua sumbu, dan skala',['warna yang berbeda untuk setiap batang','gambar di setiap batang','persen di setiap batang']));
+  }else{
+   for(let k=0;k<2;k++){const base=[60,70,80,90][r(0,3)],a=base+r(4,8),b=a+r(4,10);const m=base;const nm=kocok(['Teh','Jeruk','Cokelat','Soda'])[0],nm2=kocok(['Kopi','Susu','Air mineral'])[0];
+    const g=GR.batang([[nm,a],[nm2,b]],{mulai:m,step:2,fs:19,lebar:420,tinggi:340,gaya,tampilNilai:true,sumbuY:'Gelas terjual'});
+    const tampak=Math.round(g.tinggiBatang(b)/g.tinggiBatang(a)*10)/10;
+    if(k===0)d.push({teks:`Diagram ini sumbu tegaknya dimulai dari ${m}.${g.svg}Berapa selisih penjualan ${nm2} dan ${nm} yang sebenarnya?`,jawab:b-a});
+    else d.push(pg(`Diagram ini sumbu tegaknya dimulai dari ${m}.${g.svg}Pernyataan yang benar adalah …`,`Batang ${nm2} tampak ${String(tampak).replace('.',',')} kali batang ${nm}, padahal penjualannya hanya sedikit lebih banyak`,[`Penjualan ${nm2} memang ${String(tampak).replace('.',',')} kali penjualan ${nm}`,`Penjualan ${nm} lebih banyak dari ${nm2}`,`Kedua penjualan sama banyak`]))}
+   {const a=r(10,20)*2,b=a*2;d.push({teks:`Penjualan jus apel ${a} gelas dan jus mangga ${b} gelas. Pada diagram batang yang sumbunya dimulai dari 0, batang jus mangga seharusnya berapa kali tinggi batang jus apel?`,jawab:2})}
+   {const m=[40,50,60][r(0,2)],a=m+10,b=m+30;d.push({teks:`Sumbu tegak sebuah diagram dimulai dari ${m}. Batang A bernilai ${a} dan batang B bernilai ${b}. Di layar, batang B tampak berapa kali tinggi batang A?`,jawab:(b-m)/(a-m)})}
+   {const m=[40,50,60][r(0,2)],a=m+10,b=m+30;d.push({teks:`Lanjutan: batang A bernilai ${a} dan batang B bernilai ${b}. Sebenarnya, nilai B berapa kali nilai A? Tulis dalam bentuk desimal dengan dua angka di belakang koma bila perlu.`,jawab:Math.round(b/a*100)/100})}
+   d.push(pg('Mengapa diagram batang dengan sumbu tegak yang tidak dimulai dari 0 bisa menyesatkan?','selisih antarbatang tampak jauh lebih besar daripada yang sebenarnya',['nilai setiap batang berubah','jumlah kategori menjadi lebih sedikit','batangnya menjadi sama tinggi']));
+   d.push(pg('Sebuah iklan menulis “Penjualan kami naik drastis!” dengan diagram dua batang 98 dan 102 yang sumbunya dimulai dari 96. Tanggapan yang tepat adalah …','kenaikannya hanya 4, sumbu yang dipotong membuatnya tampak drastis',['kenaikannya memang lebih dari dua kali lipat','diagram itu benar karena nilainya ditulis','penjualannya justru turun']));
+   {const kat=['Senin','Selasa','Rabu'],v=kat.map(()=>r(3,9)*5);const g=GR.batang(kat.map((k,i)=>[k,v[i]]),{step:5,tampilNilai:false,fs:19,lebar:420,tinggi:340,gaya,sumbuY:'Pengunjung perpustakaan'}).svg;const i=r(0,2);d.push({teks:`Diagram proyek seorang siswa:${g}Berapa pengunjung pada hari ${kat[i]}?`,jawab:v[i]})}
+   d.push(pg('Kelompok ingin membandingkan jajanan favorit kelas 7A dan 7B dalam satu gambar. Diagram yang paling tepat adalah …','diagram batang ganda dengan legenda',['dua diagram batang dengan skala berbeda','satu diagram batang tanpa legenda','tabel turus saja']));
+   d.push(pg('Hal yang perlu diperiksa sebelum mempercayai sebuah diagram batang di berita adalah …','nilai awal sumbu tegak, skala, dan sumber datanya',['warna batangnya','jenis huruf judulnya','banyaknya batang saja']));
+  }
+  Nilai.kuis(isi,d)}});
+</script>
+</body>
+</html>

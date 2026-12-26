@@ -103,7 +103,7 @@ th.nm{z-index:3;background:#f1f4fa}
 </section>
 
 <section id="t-kolom" class="panel tersembunyi">
-<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option><option value="5">Unit 5 · Persamaan dan Pertidaksamaan</option><option value="6">Unit 6 · Garis dan Sudut</option><option value="7">Unit 7 · Jaring-jaring Bangun Ruang</option></select></label><button id="btnPreset">Muat</button></div>
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option><option value="5">Unit 5 · Persamaan dan Pertidaksamaan</option><option value="6">Unit 6 · Garis dan Sudut</option><option value="7">Unit 7 · Jaring-jaring Bangun Ruang</option><option value="8">Unit 8 · Data</option></select></label><button id="btnPreset">Muat</button></div>
 <div id="daftarKolom"></div>
 <h3 style="margin-bottom:.3rem">Tambah kolom</h3>
 <div class="baris">
@@ -215,6 +215,17 @@ const PRESET={
   ['U7 P4 Nilai: bisa dilipat atau tidak','7.30','skor',100,'U7P4'],
   ['U7 P5 Nilai: memeriksa rancangan kemasan','7.28–7.30','skor',100,'U7P5'],
   ['U7 P5–6 Kemasan UMKM (rubrik 4 kriteria)','7.28–7.30','skor',16]
+ ],
+ '8':[
+  ['U8 P1 Nilai: pertanyaan statistik dan sampel','7.31','skor',100,'U8P1'],
+  ['U8 P2 Nilai: turus dan tabel frekuensi','7.32','skor',100,'U8P2'],
+  ['U8 P3 Nilai: diagram batang','7.33','skor',100,'U8P3'],
+  ['U8 P4 Nilai: diagram yang menyesatkan','7.33','skor',100,'U8P4'],
+  ['U8 P5 Nilai: diagram lingkaran','7.34','skor',100,'U8P5'],
+  ['U8 P6 Nilai: memilih diagram','7.34','skor',100,'U8P6'],
+  ['U8 P7 Nilai: rerata, median, modus, jangkauan','7.35','skor',100,'U8P7'],
+  ['U8 P8 Nilai: data ekstrem dan ukuran yang mewakili','7.35','skor',100,'U8P8'],
+  ['U8 P9–10 Survei OSIS (rubrik 4 kriteria)','7.31–7.35','skor',16]
  ]};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
 const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
