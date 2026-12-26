@@ -103,7 +103,7 @@ th.nm{z-index:3;background:#f1f4fa}
 </section>
 
 <section id="t-kolom" class="panel tersembunyi">
-<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option></select></label><button id="btnPreset">Muat</button></div>
+<div class="baris" style="margin-bottom:.6rem"><label>Muat kolom bawaan <select id="preset"><option value="1">Unit 1 · Bilangan Bulat</option><option value="2">Unit 2 · Bilangan Rasional</option><option value="3">Unit 3 · Rasio dan Proporsi</option><option value="4">Unit 4 · Bentuk Aljabar</option></select></label><button id="btnPreset">Muat</button></div>
 <div id="daftarKolom"></div>
 <h3 style="margin-bottom:.3rem">Tambah kolom</h3>
 <div class="baris">
@@ -174,6 +174,17 @@ const PRESET={
   ['U3 P7 Nilai: kecepatan dan debit','7.14','skor',100,'U3P7'],
   ['U3 P8 Tes sumatif','7.11–7.14','skor',100,'U3P8'],
   ['U3 P8 Denah sekolah berskala (rubrik 4 kriteria)','7.12','skor',16]
+ ],
+ '4':[
+  ['U4 P1 Nilai: aturan dengan huruf','7.15','skor',100,'U4P1'],
+  ['U4 P2 Nilai: bentuk aljabar dan substitusi','7.15','skor',100,'U4P2'],
+  ['U4 P3 Nilai: suku sejenis','7.16','skor',100,'U4P3'],
+  ['U4 P4 Nilai: sifat distributif','7.17','skor',100,'U4P4'],
+  ['U4 P5 Nilai: memfaktorkan','7.17','skor',100,'U4P5'],
+  ['U4 P6 Nilai: bentuk ekuivalen','7.18','skor',100,'U4P6'],
+  ['U4 P7 Nilai: membongkar trik','7.18','skor',100,'U4P7'],
+  ['U4 P7 Teka-teki angka (rubrik 4 kriteria)','7.15–7.18','skor',16],
+  ['U4 P8 Tes sumatif','7.15–7.18','skor',100,'U4P8']
  ]};
 let db=JSON.parse(localStorage.getItem(KEY)||'{"kelas":{},"aktif":null}');
 const simpan=()=>localStorage.setItem(KEY,JSON.stringify(db));
